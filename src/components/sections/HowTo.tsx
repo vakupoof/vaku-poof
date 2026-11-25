@@ -20,8 +20,8 @@ export function HowTo() {
         <ol className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s) => (
             <li key={s.n} data-reveal className="overflow-hidden rounded-3xl bg-bone">
-              <div className="aspect-[4/3] overflow-hidden bg-white">
-                <Picture base={s.photo} alt={s.title} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="block h-full" />
+              <div className="relative aspect-[4/3] overflow-hidden bg-white">
+                <Picture base={s.photo} alt={s.title} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" fill />
               </div>
               <div className="flex gap-4 p-5">
                 <span className="font-mono text-sm text-ink/40">{s.n}</span>

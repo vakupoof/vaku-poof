@@ -47,8 +47,8 @@ function ProductCard({ product: p }: { product: Product }) {
               base={photos[0]}
               alt={`${p.name} ${color.name}`}
               sizes="(min-width: 768px) 33vw, 100vw"
-              className="absolute inset-0"
-              imgClassName="h-full w-full object-cover object-center scale-[1.08] transition-opacity duration-500"
+              fill
+              imgClassName="object-center scale-[1.08] transition-opacity duration-500"
             />
             {photos[1] && (
               <Picture
@@ -56,8 +56,9 @@ function ProductCard({ product: p }: { product: Product }) {
                 base={photos[1]}
                 alt=""
                 sizes="(min-width: 768px) 33vw, 100vw"
-                className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                imgClassName="h-full w-full object-cover object-center scale-[1.08]"
+                fill
+                className="opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                imgClassName="object-center scale-[1.08]"
               />
             )}
           </>

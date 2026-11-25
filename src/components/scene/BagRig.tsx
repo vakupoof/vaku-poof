@@ -97,7 +97,8 @@ export function BagRig({ lowPower }: { lowPower: boolean }) {
     const ui = getUi();
     const scrollVac = a.vac + (b.vac - a.vac) * t;
     const targetVac = Math.max(ui.vacuum ? 1 : 0, scrollVac);
-    easing.damp(live, 'vacuum', targetVac, 0.45, dt);
+    // мягкое, без рывков сжатие/расправление
+    easing.damp(live, 'vacuum', targetVac, 0.6, dt);
     easing.damp(live, 'cap', ui.hotspot === 'pump' && heroAmt > 0.5 ? 1 : 0, 0.3, dt);
     live.hero = heroAmt;
   });

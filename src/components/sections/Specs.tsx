@@ -9,11 +9,11 @@ export function Specs() {
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink/45">Технический паспорт</p>
           <h2 className="mt-3 text-[clamp(2rem,4.5vw,3.8rem)] font-semibold leading-[1] tracking-[-0.03em]">Model S · 20 л</h2>
           <div className="mt-10 grid grid-cols-2 gap-3">
-            <div className="aspect-square overflow-hidden rounded-3xl bg-white">
-              <Picture base="images/model-s/black/model-s-black-02" alt="Model S Black" sizes="25vw" className="block h-full" imgClassName="h-full w-full scale-[1.3] object-cover" />
+            <div className="relative aspect-square overflow-hidden rounded-3xl bg-white">
+              <Picture base="images/model-s/black/model-s-black-02" alt="Model S Black" sizes="25vw" fill imgClassName="scale-[1.3]" />
             </div>
-            <div className="aspect-square overflow-hidden rounded-3xl bg-white">
-              <Picture base="images/model-s/khaki/model-s-khaki-02" alt="Model S Khaki" sizes="25vw" className="block h-full" imgClassName="h-full w-full scale-[1.3] object-cover" />
+            <div className="relative aspect-square overflow-hidden rounded-3xl bg-white">
+              <Picture base="images/model-s/khaki/model-s-khaki-02" alt="Model S Khaki" sizes="25vw" fill imgClassName="scale-[1.3]" />
             </div>
           </div>
         </div>

@@ -19,10 +19,26 @@ const smooth = (e0: number, e1: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/** Гладкий «колокол»: 1 в центре, 0 на краю, без изломов. t ∈ [-1, 1]. */
+const bell = (t: number) => {
+  const u = clamp(1 - t * t, 0, 1);
+  return u * u;
+};
+
+/** Параметры сжатого состояния (в единицах сцены). */
+const SQ = {
+  kx: 0.985,
+  ky: 0.99,
+  // внутренний каркас по Z: (d·0.5/2 − r) / (d/2 − r) → итоговая толщина ровно ×0.5
+  kz: ((BAG.d * VACUUM_SCALE) / 2 - BAG.r) / (BAG.d / 2 - BAG.r),
+  dish: 0.035, // глубина вогнутости граней
+  side: 0.025, // прогиб боковин
+};
+
 /**
- * Скруглённый «мешок» + морф-таргет сжатия.
+ * Скруглённый корпус + морф-таргет сжатия.
  * Морф считается один раз при создании (а не на CPU каждый кадр):
- * толщина ×0.5, на больших гранях — складки, бока чуть втягиваются.
+ * толщина ×0.5 с сохранением радиуса кромок и мягкой вогнутостью граней.
  */
 export function createBagGeometry(): THREE.BufferGeometry {
   const { w, h, d, r } = BAG;
@@ -56,26 +72,26 @@ export function createBagGeometry(): THREE.BufferGeometry {
     else if (ay >= az) uv.setXY(i, p.x / TILE, p.z / TILE);
     else uv.setXY(i, p.x / TILE, p.y / TILE);
 
-    // --- сжатое состояние ---
-    const fx = 1 - Math.pow(Math.abs(p.x) / (w / 2), 4);
-    const fy = 1 - Math.pow(Math.abs(p.y) / (h / 2), 4);
-    const field = clamp(fx * fy, 0, 1);
-    // жёсткие зоны: молния и площадка насоса не мнутся
-    const zipMask = smooth(0.06, 0.32, Math.abs(p.x - ZIP_X));
-    const padMask = smooth(0.42, 0.7, Math.hypot(p.x - PUMP.x, (p.y - PUMP.y) * 0.85));
-    const front = p.z > 0 ? zipMask * padMask : 1;
-    const wr =
-      Math.sin(p.x * 4.7 + p.y * 1.9) * Math.sin(p.y * 3.3 - p.x * 1.1) * 0.6 +
-      Math.sin(p.x * 9.3 - p.y * 6.1) * 0.25 +
-      Math.sin(p.y * 11.0 + p.x * 2.0) * 0.15;
-    const dent = (0.05 + 0.035 * wr) * field * az * front; // вакуум тянет внутрь
+    // --- сжатое состояние: тот же скруглённый «слэб», только тоньше ---
+    // Внутренний каркас сжимаем по Z, радиус кромок сохраняем → кромки остаются
+    // круглыми (а не сплющенными), поверхность — гладкой, без шума и складок.
+    const s0x = c.x * SQ.kx, s0y = c.y * SQ.ky, s0z = c.z * SQ.kz;
+    let sx = s0x + o.x * r;
+    let sy = s0y + o.y * r;
+    let sz = s0z + o.z * r;
 
-    let sx = p.x * 0.975;
-    let sy = p.y * 0.985;
-    let sz = p.z * VACUUM_SCALE - Math.sign(p.z) * dent;
-    // бока слегка «проваливаются»
-    sx -= Math.sign(p.x) * 0.05 * ax * fy;
-    sy -= Math.sign(p.y) * 0.03 * ay * fx;
+    // Мягкая вогнутость больших граней (вакуум слегка «втягивает» ткань).
+    // Колокол (1−t²)² гладкий, с нулевой производной на краях → без рёбер и пятен.
+    const bx = bell(c.x / ix);
+    const by = bell(c.y / iy);
+    // молния и площадка насоса жёсткие — вокруг них ткань натянута ровно
+    const zipMask = smooth(0.04, 0.5, Math.abs(c.x - ZIP_X));
+    const padMask = smooth(0.38, 0.9, Math.hypot(c.x - PUMP.x, (c.y - PUMP.y) * 0.85));
+    const rigid = o.z > 0 ? zipMask * padMask : 1;
+    sz -= Math.sign(o.z) * SQ.dish * bx * by * az * az * rigid;
+    // бока чуть прогибаются внутрь — так же плавно
+    sx -= Math.sign(o.x) * SQ.side * ax * ax * by;
+
     squeezed[i * 3] = sx;
     squeezed[i * 3 + 1] = sy;
     squeezed[i * 3 + 2] = sz;

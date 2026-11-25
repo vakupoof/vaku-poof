@@ -59,16 +59,21 @@ export function Details() {
               key={c.title}
               data-reveal
               className={`group flex flex-col overflow-hidden rounded-3xl bg-white/[0.04] ring-1 ring-white/10 ${
-                i === 0 ? 'md:col-span-4 md:row-span-2' : 'md:col-span-2'
-              } ${i >= 3 ? 'md:col-span-3' : ''}`}
+                i === 0 ? 'md:col-span-4 md:row-span-2' : i >= 3 ? 'md:col-span-3' : 'md:col-span-2'
+              }`}
             >
-              <div className={`overflow-hidden ${i === 0 ? 'aspect-[4/3] md:aspect-auto md:min-h-0 md:flex-1' : 'aspect-[16/10]'}`}>
+              {/* relative + гарантированная высота: фото не схлопывается ни в одном браузере */}
+              <div
+                className={`relative overflow-hidden bg-white/[0.03] ${
+                  i === 0 ? 'aspect-[4/3] md:aspect-auto md:min-h-[420px] md:flex-1' : 'aspect-[16/10]'
+                }`}
+              >
                 <Picture
                   base={c.photo}
                   alt={c.title}
                   sizes={i === 0 ? '(min-width: 768px) 60vw, 100vw' : '(min-width: 768px) 30vw, 100vw'}
-                  className="block h-full w-full"
-                  imgClassName="h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]"
+                  fill
+                  imgClassName="transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]"
                 />
               </div>
               <div className="p-6 md:p-7">
