@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Исходники медиа — тяжёлые, в репозиторий не кладём
+raw-media/
+RAW MEDIA/
+
+# Локальные настройки Claude Code (пути конкретной машины)
+.claude/
+
+.env*.local
+.DS_Store
+Thumbs.db

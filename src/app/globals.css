@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Tight Variable", "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --color-ink: #0e0e0f;
+  --color-paper: #f4f2ee;
+  --color-bone: #e8e4dc;
+  --color-lime: #c6dd6b;
+  --color-khaki: #a8895a;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+/* Сцена: тёплый светлый «студийный» фон — чёрная и хаки сумки читаются одинаково хорошо */
+.stage-bg {
+  background:
+    radial-gradient(60% 55% at 50% 45%, #fbfaf7 0%, rgba(251, 250, 247, 0) 70%),
+    linear-gradient(180deg, #efece6 0%, #e4e0d8 100%);
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 8px 30px rgba(14, 14, 15, 0.08);
+  border: 1px solid rgba(14, 14, 15, 0.06);
+}
+
+.chapter-card {
+  pointer-events: auto;
+  border-radius: 1.75rem;
+  padding: 1.75rem;
+  background: rgba(244, 242, 238, 0.72);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid rgba(14, 14, 15, 0.06);
+  box-shadow: 0 20px 60px rgba(14, 14, 15, 0.08);
+}
+@media (min-width: 768px) {
+  .chapter-card { padding: 2.25rem; }
+}
+.chapter-title {
+  margin-top: 0.75rem;
+  font-size: clamp(1.7rem, 3vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.chapter-text {
+  margin-top: 0.9rem;
+  color: rgba(14, 14, 15, 0.62);
+  line-height: 1.6;
+}
+
+/* 3D-хотспоты */
+.hotspot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 0.2s linear;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+.hotspot-dot {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  transition: transform 0.3s ease, background 0.3s ease;
+}
+.hotspot-dot::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-lime);
+  animation: hs-pulse 2.2s ease-out infinite;
+}
+.hotspot[data-active] .hotspot-dot {
+  transform: rotate(45deg);
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+.hotspot-label {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.hotspot-card {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  width: 250px;
+  white-space: normal;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 18px 50px rgba(14, 14, 15, 0.18);
+  font-size: 14px;
+}
+@keyframes hs-pulse {
+  0% { transform: scale(0.8); opacity: 0.9; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* На телефоне — только точки; подпись видна в открытой карточке */
+@media (max-width: 639px) {
+  .hotspot-label { display: none; }
+  .hotspot-card { width: min(240px, 70vw); left: -110px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotspot-dot::before { animation: none; }
+}

@@ -1,0 +1,25 @@
+import { Header } from '@/components/sections/Header';
+import { Stage } from '@/components/sections/Stage';
+import { Details } from '@/components/sections/Details';
+import { HowTo } from '@/components/sections/HowTo';
+import { Catalog } from '@/components/sections/Catalog';
+import { Specs } from '@/components/sections/Specs';
+import { Waitlist } from '@/components/sections/Waitlist';
+import { Footer } from '@/components/sections/Footer';
+
+export default function Home() {
+  return (
+    <>
+      <Header />
+      <main>
+        <Stage />
+        <Details />
+        <HowTo />
+        <Catalog />
+        <Specs />
+        <Waitlist />
+      </main>
+      <Footer />
+    </>
+  );
+}
