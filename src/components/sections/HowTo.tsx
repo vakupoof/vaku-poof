@@ -1,3 +1,6 @@
+'use client';
+
+import { useRef, useState } from 'react';
 import { LoopVideo } from '@/components/ui/LoopVideo';
 
 type Step = { n: string; title: string; video: string; label: string };
@@ -12,6 +15,22 @@ const STEPS: Step[] = [
 ];
 
 export function HowTo() {
+  const trackRef = useRef<HTMLOListElement>(null);
+  const [active, setActive] = useState(0);
+
+  // на телефоне шаги — горизонтальный snap-слайдер, индикатор «N из 5»
+  const onScroll = () => {
+    const el = trackRef.current;
+    const card = el?.firstElementChild as HTMLElement | null;
+    if (!el || !card) return;
+    setActive(Math.min(STEPS.length - 1, Math.round(el.scrollLeft / (card.offsetWidth + 16))));
+  };
+  const goTo = (i: number) => {
+    const el = trackRef.current;
+    const card = el?.children[i] as HTMLElement | undefined;
+    if (el && card) el.scrollTo({ left: i * (card.offsetWidth + 16), behavior: 'smooth' });
+  };
+
   return (
     <section id="how" className="bg-bone py-32 md:py-48">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
@@ -24,9 +43,13 @@ export function HowTo() {
           </h2>
         </div>
 
-        <ol className="mt-16 grid grid-cols-1 gap-x-6 gap-y-14 sm:grid-cols-2 md:mt-24 lg:grid-cols-5">
+        <ol
+          ref={trackRef}
+          onScroll={onScroll}
+          className="-mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] md:mx-0 md:mt-24 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-14 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-5 [&::-webkit-scrollbar]:hidden"
+        >
           {STEPS.map((s, i) => (
-            <li key={s.n} data-reveal className={i % 2 === 1 ? 'lg:mt-12' : ''}>
+            <li key={s.n} data-reveal className={`w-[78%] shrink-0 snap-center md:w-auto md:shrink ${i % 2 === 1 ? 'lg:mt-12' : ''}`}>
               <div className="relative aspect-square overflow-hidden rounded-[28px] bg-white">
                 <LoopVideo name={s.video} label={s.label} className="absolute inset-0 h-full w-full object-cover" />
                 <span className="absolute left-3 top-3 rounded-full bg-paper/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] backdrop-blur">
@@ -40,6 +63,22 @@ export function HowTo() {
             </li>
           ))}
         </ol>
+        <div className="mt-5 flex items-center justify-center gap-2 md:hidden" role="tablist" aria-label="Шаги">
+          {STEPS.map((s, i) => (
+            <button
+              key={s.n}
+              type="button"
+              role="tab"
+              aria-selected={active === i}
+              aria-label={`Шаг ${i + 1}`}
+              onClick={() => goTo(i)}
+              className={`h-2 rounded-full transition-all ${active === i ? 'w-6 bg-ink' : 'w-2 bg-ink/25'}`}
+            />
+          ))}
+          <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink/50">
+            {active + 1} из {STEPS.length}
+          </span>
+        </div>
       </div>
     </section>
   );

@@ -13,7 +13,7 @@ const NOTES = [
 
 const SHORT = [
   {
-    text: 'Тугой ход в начале = норма, а не брак',
+    text: 'В первые разы молния открывается и закрывается туго — это норма и признак полной герметичности, а не брак.',
     icon: (
       <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M5 12l4 4 10-10" />
@@ -21,7 +21,7 @@ const SHORT = [
     ),
   },
   {
-    text: 'Закрывайте до упора для вакуума',
+    text: 'Для срабатывания вакуума застёгивайте молнию плотно до самого упора за Т-пуллер.',
     icon: (
       <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M4 12h12M12 7l5 5-5 5M20 5v14" />
@@ -42,9 +42,9 @@ export function ZipperNote() {
           </h2>
           <ul className="mt-6 grid gap-3 md:hidden">
             {SHORT.map((n) => (
-              <li key={n.text} className="flex items-center gap-4 rounded-2xl bg-ink px-4 py-4 text-paper">
-                <span className="shrink-0 text-lime">{n.icon}</span>
-                <span className="text-[16px] font-medium leading-snug">{n.text}</span>
+              <li key={n.text} className="flex items-start gap-4 rounded-2xl bg-ink px-4 py-4 text-paper">
+                <span className="mt-0.5 shrink-0 text-lime">{n.icon}</span>
+                <span className="text-[15px] leading-snug">{n.text}</span>
               </li>
             ))}
           </ul>
