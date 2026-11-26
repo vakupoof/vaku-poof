@@ -98,6 +98,7 @@ export function ProceduralBag({ lowPower }: { lowPower: boolean }) {
   const frontRef = useRef<THREE.Group>(null);
   const backRef = useRef<THREE.Group>(null);
   const capRef = useRef<THREE.Group>(null);
+  const sideRef = useRef<THREE.Group>(null);
 
   useFrame((_, dt) => {
     const { color } = getUi();
@@ -120,6 +121,8 @@ export function ProceduralBag({ lowPower }: { lowPower: boolean }) {
     if (bodyRef.current?.morphTargetInfluences) bodyRef.current.morphTargetInfluences[0] = v;
     const zFront = THREE.MathUtils.lerp(BAG.d / 2, (BAG.d / 2) * VACUUM_SCALE, v);
     if (frontRef.current) frontRef.current.position.z = zFront;
+    // точка на боковине (y = −0.9): сжатие каркаса по X + прогиб (см. geometry.ts)
+    if (sideRef.current) sideRef.current.position.x = BAG.w / 2 + 0.02 - 0.03 * v;
     if (backRef.current) backRef.current.position.z = -zFront;
 
     // Крышка насоса: дуга в сторону + переворот, открывая USB-C и кнопку
@@ -148,7 +151,10 @@ export function ProceduralBag({ lowPower }: { lowPower: boolean }) {
       </group>
 
       {/* Материал: хотспот на боковой грани */}
-      <HotspotAnchor id="material" position={[(BAG.w / 2) * 0.975 + 0.02, -0.9, 0]} normal={N_SIDE} />
+      {/* Боковина при сжатии чуть уходит внутрь — якорь следует за поверхностью */}
+      <group ref={sideRef} position={[BAG.w / 2 + 0.02, 0, 0]}>
+        <HotspotAnchor id="material" position={[0, -0.9, 0]} normal={N_SIDE} />
+      </group>
 
       {/* ФРОНТ: молния + насос (едут по Z вместе со сжатием) */}
       <group ref={frontRef} position={[0, 0, BAG.d / 2]}>

@@ -8,6 +8,7 @@ import { BagControls } from '@/components/ui/BagControls';
 import { LoopVideo } from '@/components/ui/LoopVideo';
 import { HotspotLayer } from '@/components/ui/HotspotLayer';
 import { scroll } from '@/lib/store';
+import { readouts } from '@/lib/hotspot-registry';
 
 /**
  * Первый экран + scroll storytelling.
@@ -77,16 +78,28 @@ export function Stage() {
           </p>
         </div>
 
-        {/* 1. Экономия места */}
-        <Chapter side="left" index="01" kicker="Экономия места">
-          <h2 className="chapter-title">До 50% места — обратно в чемодан</h2>
+        {/* 1. Насос в работе — длинная глава: скролл ведёт поворот и сжатие */}
+        <Chapter side="left" index="01" kicker="Насос в работе" tall>
+          <h2 className="chapter-title">Удерживайте 2&nbsp;секунды — дальше насос сам</h2>
           <p className="chapter-text">
-            Насос сам откачивает воздух. Вещи сжимаются вдвое по толщине — сумка вмещает в&nbsp;2&nbsp;раза больше.
+            Встроенный электронасос откачивает воздух, и сумка становится вдвое тоньше. Вмещает в&nbsp;2&nbsp;раза больше вещей.
           </p>
-          <dl className="mt-6 grid grid-cols-3 gap-3">
+          <div className="mt-5 flex items-baseline justify-between rounded-xl bg-ink px-4 py-3 text-paper">
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper/55">Сжатие</span>
+            <span
+              ref={(el) => {
+                readouts.squeeze = el;
+              }}
+              className="font-mono text-2xl tabular-nums text-lime"
+              aria-live="off"
+            >
+              0%
+            </span>
+          </div>
+          <dl className="mt-3 hidden grid-cols-3 gap-3 sm:grid">
             <Stat v="−50%" l="объёма" />
             <Stat v="2×" l="больше вещей" />
-            <Stat v="20 л" l="объём Model S" />
+            <Stat v="20" l="циклов от заряда" />
           </dl>
         </Chapter>
 
@@ -128,13 +141,30 @@ function Chapter({
   side,
   index,
   kicker,
+  tall,
   children,
 }: {
   side: 'left' | 'right';
   index: string;
   kicker: string;
+  /** Длинная глава: карточка «прилипает», пока скролл ведёт анимацию сумки */
+  tall?: boolean;
   children: React.ReactNode;
 }) {
+  if (tall) {
+    return (
+      <div data-chapter className="relative mx-auto min-h-[240svh] max-w-[1400px] px-5 md:px-10">
+        <div className="sticky top-[46svh] pt-[2svh] md:top-[14svh] md:pt-0">
+          <div data-reveal className={`chapter-card w-full md:w-[min(440px,38vw)] ${side === 'right' ? 'md:ml-auto' : ''}`}>
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink/45">
+              {index} — {kicker}
+            </p>
+            {children}
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div data-chapter className="mx-auto flex min-h-[130svh] max-w-[1400px] items-end px-5 pb-[8svh] md:items-center md:px-10 md:pb-0">
       <div

@@ -70,8 +70,8 @@ Next.js 16 (App Router, статический экспорт) + Tailwind 4 + Re
 Ключевые места:
 - `src/data/products.ts` — каталог S/M/L, цвета, фото, паспорт Model S
 - `src/config/pricing.ts` — цены (null → «Цена скоро»)
-- `src/components/scene/` — 3D: `ProceduralBag` (процедурная модель + морф сжатия), `BagRig` (ракурсы по главам скролла, `PresentationControls`, **строка `MODEL_URL` для замены на `.glb`**), `BagScene` (Canvas, свет), `Hotspot` (якоря + проектор)
-- `src/components/sections/Stage.tsx` — первый экран и главы скролла (0 hero, 1 экономия, 2 вода, 3 чемодан)
+- `src/components/scene/` — 3D: `ProceduralBag` (процедурная модель + морф сжатия), `BagRig` (**scroll-driven таймлайн**: ключевые кадры DESKTOP/MOBILE задают позу, поворот, сжатие, крышку насоса и видимость хотспотов; вращение `PresentationControls` только на первом экране; при prefers-reduced-motion — смена кадров без анимации), `BagScene` (Canvas, свет), `Hotspot` (якоря + проектор)
+- `src/components/sections/Stage.tsx` — первый экран и главы скролла (0 hero, 1 «Насос в работе» — длинная глава, скролл ведёт поворот и сжатие, 2 вода, 3 чемодан)
 - `src/lib/store.ts` — общее состояние UI↔3D; прогресс скролла — мутабельный `scroll.chapter`, не React-state
 - Медиа: `public/images/model-s/{black,khaki}/*-{800,1600}.{webp,jpg}`, `public/video/model-s-{water-test,suitcase}.{webm,mp4}` + постеры
 
@@ -80,6 +80,6 @@ Next.js 16 (App Router, статический экспорт) + Tailwind 4 + Re
 2. **«RZTX»** — исходник поставщика. Его логотип и название **на сайт не берём**; наш бренд — только Vaku Poof (@vaku_poof). Цифры подтверждены владельцем: 20 л, 43×26×18 см, 200 г, 20 использований от одного заряда, удержание кнопки 2 сек, USB Type-C.
 3. **Перенос медиа в `public/`:** переименовывать файлы и папки в латиницу, без пробелов и иероглифов, строчными, через дефис. Шаблон: `model-s-black-01.jpg`, `model-s-khaki-01.jpg`, `model-s-black-video-01.mp4`, макро — `model-s-black-pump-01.jpg`. Структура: `public/media/model-s/black/…`.
 4. Тексты и цифры брать только из раздела «Паспорт» выше; не придумывать характеристики (давление, время сжатия, водозащита IPX и т.д. — на инфографике их нет).
-5. **Работа в России без VPN:** никаких внешних CDN в рантайме. Шрифты — `@fontsource` (npm), не Google Fonts. В 3D — без `Environment preset`/HDRI, свет и отражения только локальные (`Lightformer`, стандартные источники). Draco-декодер — локальный `public/draco/`. Не использовать drei `<Text>`/`Text3D`, KTX2.
+5. **Работа в России без VPN:** никаких внешних CDN в рантайме. Шрифты — `@fontsource` (npm), не Google Fonts. В 3D — без `Environment preset`/HDRI, свет и отражения только локальные (`Lightformer`, стандартные источники). Внешние .glb не используем — сумка процедурная (решение владельца). Не использовать drei `<Text>`/`Text3D`, KTX2.
 6. **Все пути к файлам из `public/`** — только через `asset()` из `src/lib/asset.ts` (иначе на GitHub Pages будет 404).
 7. ffmpeg установлен через winget (`Gyan.FFmpeg`); при необходимости перезапустить терминал, чтобы он попал в PATH.

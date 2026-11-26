@@ -11,3 +11,6 @@ export interface AnchorRec {
 }
 export const anchors = new Map<HotspotId, AnchorRec>();
 export const hotspotEls = new Map<HotspotId, HTMLElement>();
+
+/** DOM-индикаторы, которые сцена обновляет напрямую (без React-ре-рендеров). */
+export const readouts: { squeeze: HTMLElement | null } = { squeeze: null };

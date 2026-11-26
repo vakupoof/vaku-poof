@@ -6,10 +6,20 @@ import { asset } from '@/lib/asset';
 /**
  * Зацикленный беззвучный фрагмент. Грузится, только когда блок рядом с экраном,
  * и ставится на паузу, когда уходит. muted + playsInline обязательны для iOS.
+ * При prefers-reduced-motion — без автозапуска: постер + кнопки управления.
  */
 export function LoopVideo({ name, label, className }: { name: string; label: string; className?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [load, setLoad] = useState(false);
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const on = () => setReduced(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
 
   useEffect(() => {
     const v = ref.current;
@@ -18,7 +28,7 @@ export function LoopVideo({ name, label, className }: { name: string; label: str
       ([e]) => {
         if (e.isIntersecting) {
           setLoad(true);
-          v.play().catch(() => {});
+          if (!reduced) v.play().catch(() => {});
         } else {
           v.pause();
         }
@@ -27,11 +37,14 @@ export function LoopVideo({ name, label, className }: { name: string; label: str
     );
     io.observe(v);
     return () => io.disconnect();
-  }, []);
+  }, [reduced]);
 
   useEffect(() => {
-    if (load) ref.current?.play().catch(() => {});
-  }, [load]);
+    const v = ref.current;
+    if (!v) return;
+    if (reduced) v.pause();
+    else if (load) v.play().catch(() => {});
+  }, [load, reduced]);
 
   return (
     <video
@@ -40,8 +53,9 @@ export function LoopVideo({ name, label, className }: { name: string; label: str
       muted
       loop
       playsInline
-      autoPlay
-      preload="none"
+      autoPlay={!reduced}
+      controls={reduced}
+      preload={reduced ? 'metadata' : 'none'}
       poster={asset(`video/${name}-poster.webp`)}
       aria-label={label}
     >
