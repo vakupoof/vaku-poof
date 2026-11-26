@@ -28,11 +28,37 @@ body {
   color: var(--color-ink);
 }
 
-/* Сцена: тёплый светлый «студийный» фон — чёрная и хаки сумки читаются одинаково хорошо */
-.stage-bg {
+/* Hero: тёплый светлый «студийный» фон */
+.hero-bg {
   background:
-    radial-gradient(60% 55% at 50% 45%, #fbfaf7 0%, rgba(251, 250, 247, 0) 70%),
-    linear-gradient(180deg, #efece6 0%, #e4e0d8 100%);
+    radial-gradient(70% 60% at 72% 40%, #fbfaf7 0%, rgba(251, 250, 247, 0) 70%),
+    linear-gradient(180deg, #efece6 0%, #e9e5dd 100%);
+}
+
+/* Подписи-чипы на карточках цепочки */
+.chip {
+  position: absolute;
+  z-index: 2;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: rgba(244, 242, 238, 0.88);
+  color: var(--color-ink);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Кольцо «удерживайте 2 секунды» */
+.hold-ring {
+  animation: hold 2.6s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+@keyframes hold {
+  0% { stroke-dashoffset: 88; }
+  77% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
 }
 
 .glass {
@@ -41,32 +67,6 @@ body {
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 8px 30px rgba(14, 14, 15, 0.08);
   border: 1px solid rgba(14, 14, 15, 0.06);
-}
-
-.chapter-card {
-  pointer-events: auto;
-  border-radius: 1.75rem;
-  padding: 1.75rem;
-  background: rgba(244, 242, 238, 0.72);
-  backdrop-filter: blur(18px) saturate(1.2);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  border: 1px solid rgba(14, 14, 15, 0.06);
-  box-shadow: 0 20px 60px rgba(14, 14, 15, 0.08);
-}
-@media (min-width: 768px) {
-  .chapter-card { padding: 2.25rem; }
-}
-.chapter-title {
-  margin-top: 0.75rem;
-  font-size: clamp(1.7rem, 3vw, 2.6rem);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-}
-.chapter-text {
-  margin-top: 0.9rem;
-  color: rgba(14, 14, 15, 0.62);
-  line-height: 1.6;
 }
 
 /* 3D-хотспоты */

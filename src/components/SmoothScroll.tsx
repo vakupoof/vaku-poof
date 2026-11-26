@@ -45,6 +45,56 @@ export function SmoothScroll() {
           scrollTrigger: { trigger: el, start: 'top 88%', once: true },
         });
       });
+
+      // Раскрытие фото/видео: рамка «открывается», внутри лёгкий наезд (premium-эффект)
+      gsap.utils.toArray<HTMLElement>('[data-clip]').forEach((el) => {
+        gsap.fromTo(
+          el,
+          { clipPath: 'inset(7% 7% 7% 7% round 28px)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0% round 28px)',
+            ease: 'power2.out',
+            duration: 1.3,
+            scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+          },
+        );
+        const inner = el.querySelector<HTMLElement>('[data-clip-inner]');
+        if (inner) {
+          gsap.fromTo(
+            inner,
+            { scale: 1.12 },
+            { scale: 1, ease: 'power2.out', duration: 1.6, scrollTrigger: { trigger: el, start: 'top 85%', once: true } },
+          );
+        }
+      });
+
+      // Параллакс: data-parallax="-8" двигает блок на −8% его высоты за время прохода экрана
+      gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {
+        const amount = parseFloat(el.dataset.parallax || '6');
+        gsap.fromTo(
+          el,
+          { yPercent: -amount },
+          { yPercent: amount, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.6 } },
+        );
+      });
+
+      // Счётчики: data-count="50" data-prefix="−" data-suffix="%"
+      gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
+        const to = parseFloat(el.dataset.count || '0');
+        const prefix = el.dataset.prefix ?? '';
+        const suffix = el.dataset.suffix ?? '';
+        const state = { v: 0 };
+        el.textContent = `${prefix}0${suffix}`;
+        gsap.to(state, {
+          v: to,
+          duration: 1.8,
+          ease: 'power2.out',
+          onUpdate: () => {
+            el.textContent = `${prefix}${Math.round(state.v)}${suffix}`;
+          },
+          scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+        });
+      });
     });
 
     // после загрузки шрифтов/картинок пересчитываем позиции триггеров

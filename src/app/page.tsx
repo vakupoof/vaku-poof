@@ -1,5 +1,8 @@
 import { Header } from '@/components/sections/Header';
-import { Stage } from '@/components/sections/Stage';
+import { Hero } from '@/components/sections/Hero';
+import { BeforeAfter } from '@/components/sections/BeforeAfter';
+import { Explore } from '@/components/sections/Explore';
+import { WaterTest } from '@/components/sections/WaterTest';
 import { Details } from '@/components/sections/Details';
 import { HowTo } from '@/components/sections/HowTo';
 import { Catalog } from '@/components/sections/Catalog';
@@ -12,9 +15,12 @@ export default function Home() {
     <>
       <Header />
       <main>
-        <Stage />
-        <Details />
+        <Hero />
+        <BeforeAfter />
         <HowTo />
+        <Explore />
+        <WaterTest />
+        <Details />
         <Catalog />
         <Specs />
         <Waitlist />

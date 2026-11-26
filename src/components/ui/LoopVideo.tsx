@@ -8,9 +8,20 @@ import { asset } from '@/lib/asset';
  * и ставится на паузу, когда уходит. muted + playsInline обязательны для iOS.
  * При prefers-reduced-motion — без автозапуска: постер + кнопки управления.
  */
-export function LoopVideo({ name, label, className }: { name: string; label: string; className?: string }) {
+export function LoopVideo({
+  name,
+  label,
+  className,
+  priority,
+}: {
+  name: string;
+  label: string;
+  className?: string;
+  /** Первый экран: грузить сразу, не ждать появления в зоне видимости. */
+  priority?: boolean;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [load, setLoad] = useState(false);
+  const [load, setLoad] = useState(!!priority);
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
