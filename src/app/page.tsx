@@ -7,8 +7,9 @@ import { Details } from '@/components/sections/Details';
 import { HowTo } from '@/components/sections/HowTo';
 import { Catalog } from '@/components/sections/Catalog';
 import { Specs } from '@/components/sections/Specs';
-import { Waitlist } from '@/components/sections/Waitlist';
+import { Contacts } from '@/components/sections/Contacts';
 import { Footer } from '@/components/sections/Footer';
+import { CartDrawer } from '@/components/cart/CartDrawer';
 
 export default function Home() {
   return (
@@ -23,9 +24,10 @@ export default function Home() {
         <Details />
         <WaterTest />
         <ZipperNote />
-        <Waitlist />
+        <Contacts />
       </main>
       <Footer />
+      <CartDrawer />
     </>
   );
 }

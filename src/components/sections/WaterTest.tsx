@@ -1,4 +1,5 @@
 import { LoopVideo } from '@/components/ui/LoopVideo';
+import { asset } from '@/lib/asset';
 import { Picture } from '@/components/ui/Picture';
 
 /** Водозащита: короткий зацикленный фрагмент водного теста из видео. */
@@ -6,10 +7,8 @@ export function WaterTest() {
   return (
     <section id="water" className="bg-ink py-24 text-paper md:py-36">
       <div className="mx-auto grid max-w-[1400px] items-center gap-12 px-5 md:px-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-20">
-        <div
-          data-clip
-          className="relative mx-auto aspect-[4/5] w-full max-w-[560px] overflow-hidden rounded-[28px] bg-black lg:mx-0"
-        >
+        <div className="mx-auto w-full max-w-[560px] lg:mx-0">
+        <div data-clip className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] bg-black">
           <div data-clip-inner className="absolute inset-0">
             <LoopVideo
               name="model-s-water-test"
@@ -17,6 +16,21 @@ export function WaterTest() {
               className="h-full w-full object-cover"
             />
           </div>
+        </div>
+          <figure className="mt-5 overflow-hidden rounded-2xl ring-1 ring-white/10">
+            <picture>
+              <source srcSet={asset('images/scenes/model-s-rain-scene.webp')} type="image/webp" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={asset('images/scenes/model-s-rain-scene.jpg')}
+                alt="Мокрая сумка с насосом в руках у туриста под дождём в лесу"
+                width={765}
+                height={410}
+                loading="lazy"
+                className="block h-auto w-full"
+              />
+            </picture>
+          </figure>
         </div>
 
         <div data-reveal>

@@ -22,7 +22,7 @@ export interface ProductMedia {
 }
 
 export interface Product {
-  id: 'model-s' | 'model-m' | 'model-l';
+  id: 'model-s' | 'model-m';
   name: string;
   volumeL: number | null;
   status: 'available' | 'soon' | 'placeholder';
@@ -92,15 +92,6 @@ export const products: Product[] = [
         photos: [`${M}/khaki/model-m-khaki-01`, `${M}/khaki/model-m-khaki-02`, `${M}/khaki/model-m-khaki-03`],
       },
     ],
-  },
-  {
-    id: 'model-l',
-    name: 'Model L',
-    volumeL: null,
-    status: 'placeholder',
-    tagline: 'Самая вместительная модель линейки.',
-    media: { widths: [800, 1600], ratio: [3, 2], imgClass: 'object-center' },
-    colors: [],
   },
 ];
 

@@ -6,7 +6,6 @@
 export const PRICES_RUB: Record<string, number | null> = {
   'model-s': 2200,
   'model-m': 2500,
-  'model-l': null,
 };
 
 export function formatPrice(modelId: string): string {
