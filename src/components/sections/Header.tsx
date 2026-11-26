@@ -26,15 +26,24 @@ export function Header() {
         <CartButton />
       </div>
     </header>
-      {/* Instagram — отдельный слой вне mix-blend шапки, чтобы градиент не инвертировался */}
-      <a
-        href="https://instagram.com/vaku_poof"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Instagram @vaku_poof"
-        title="@vaku_poof"
-        className="fixed left-[calc(1.25rem+6.25rem)] top-[22px] z-50 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow-sm ring-1 ring-black/15 transition-transform hover:scale-110 md:left-[calc(2.5rem+6.25rem)]"
-      >
+      {/*
+        Instagram — отдельный слой вне mix-blend шапки (иначе градиент инвертируется).
+        Внутри — тот же flex-ряд, что и в шапке: невидимая копия надписи задаёт её ширину,
+        значок стоит правее через gap и не может её перекрыть, без абсолютных координат.
+      */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50">
+        <div className="mx-auto flex min-h-9 max-w-[1400px] items-center gap-3 px-5 py-5 md:gap-4 md:px-10">
+          <span aria-hidden className="invisible text-[17px] font-semibold tracking-[-0.02em]">
+            Vaku&nbsp;Poof
+          </span>
+          <a
+            href="https://instagram.com/vaku_poof"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram @vaku_poof"
+            title="@vaku_poof"
+            className="pointer-events-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/90 shadow-sm ring-1 ring-black/15 transition-transform hover:scale-110"
+          >
         <svg viewBox="0 0 40 40" className="h-[22px] w-[22px]" aria-hidden>
           <defs>
             <linearGradient id="hdr-ig-grad" x1="4" y1="38" x2="36" y2="2" gradientUnits="userSpaceOnUse">
@@ -49,7 +58,9 @@ export function Header() {
           <circle cx="20" cy="20" r="4.5" fill="none" stroke="#fff" strokeWidth="2.4" />
           <circle cx="25.8" cy="14.2" r="1.4" fill="#fff" />
         </svg>
-      </a>
+          </a>
+        </div>
+      </div>
     </>
   );
 }
