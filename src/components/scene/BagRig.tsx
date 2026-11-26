@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { PresentationControls } from '@react-three/drei';
 import { easing } from 'maath';
-import { getUi, HotspotId, scroll } from '@/lib/store';
+import { getUi, scroll } from '@/lib/store';
 import { readouts } from '@/lib/hotspot-registry';
 import { live } from './live';
 import { ProceduralBag } from './ProceduralBag';
@@ -40,30 +40,23 @@ interface Key {
  * и сжимается по толщине, крышка закрывается.
  */
 const DESKTOP: Key[] = [
-  { at: 0, pos: [1.5, -0.25, 0], rot: [0.1, -0.75, 0], s: 0.74, vac: 0, cap: 0, hs: 1 },
-  { at: 0.35, pos: [1.6, -0.2, 0], rot: [0.16, -0.12, 0], s: 0.84, vac: 0, cap: 1, hs: 1 },
-  { at: 0.8, pos: [1.75, -0.2, 0], rot: [0.12, -1.05, 0], s: 0.84, vac: 1, cap: 1, hs: 1 },
-  { at: 1.0, pos: [1.8, -0.2, 0], rot: [0.12, -1.2, 0], s: 0.84, vac: 1, cap: 0, hs: 1 },
-  { at: 1.3, pos: [1.8, -0.2, 0], rot: [0.1, -1.0, 0], s: 0.82, vac: 1, cap: 0, hs: 0 },
+  { at: 0, pos: [0, 0, 0], rot: [0.1, -0.6, 0], s: 0.8, vac: 0, cap: 0, hs: 1 },
+  { at: 0.35, pos: [0, 0, 0], rot: [0.16, -0.12, 0], s: 0.8, vac: 0, cap: 1, hs: 1 },
+  { at: 0.8, pos: [0, 0, 0], rot: [0.12, -1.05, 0], s: 0.8, vac: 1, cap: 1, hs: 1 },
+  { at: 1.0, pos: [0, 0, 0], rot: [0.12, -1.2, 0], s: 0.8, vac: 1, cap: 0, hs: 1 },
+  { at: 1.3, pos: [0, 0, 0], rot: [0.1, -1.0, 0], s: 0.8, vac: 1, cap: 0, hs: 0 },
   { at: 2, pos: [-2.1, -0.1, 0], rot: [0.04, -0.5, 0.05], s: 0.78, vac: 0, cap: 0, hs: 0 },
   { at: 3, pos: [2.0, -0.35, 0], rot: [1.1, 0.35, 0.1], s: 0.72, vac: 1, cap: 0, hs: 0 },
 ];
 const MOBILE: Key[] = [
-  { at: 0, pos: [0, -0.5, 0], rot: [0.1, -0.6, 0], s: 0.56, vac: 0, cap: 0, hs: 1 },
-  { at: 0.35, pos: [0, 1.15, 0], rot: [0.16, -0.12, 0], s: 0.52, vac: 0, cap: 1, hs: 1 },
-  { at: 0.8, pos: [0, 1.15, 0], rot: [0.12, -1.05, 0], s: 0.52, vac: 1, cap: 1, hs: 1 },
-  { at: 1.0, pos: [0, 1.15, 0], rot: [0.12, -1.2, 0], s: 0.52, vac: 1, cap: 0, hs: 1 },
-  { at: 1.3, pos: [0, 1.2, 0], rot: [0.1, -1.0, 0], s: 0.55, vac: 1, cap: 0, hs: 0 },
+  { at: 0, pos: [0, 0.2, 0], rot: [0.1, -0.6, 0], s: 0.5, vac: 0, cap: 0, hs: 1 },
+  { at: 0.35, pos: [0, 0.2, 0], rot: [0.16, -0.12, 0], s: 0.5, vac: 0, cap: 1, hs: 1 },
+  { at: 0.8, pos: [0, 0.2, 0], rot: [0.12, -1.05, 0], s: 0.5, vac: 1, cap: 1, hs: 1 },
+  { at: 1.0, pos: [0, 0.2, 0], rot: [0.12, -1.2, 0], s: 0.5, vac: 1, cap: 0, hs: 1 },
+  { at: 1.3, pos: [0, 0.2, 0], rot: [0.1, -1.0, 0], s: 0.5, vac: 1, cap: 0, hs: 0 },
   { at: 2, pos: [0, 1.35, 0], rot: [0.02, -0.32, 0.05], s: 0.62, vac: 0, cap: 0, hs: 0 },
   { at: 3, pos: [0, 1.25, 0], rot: [1.15, 0.3, 0.1], s: 0.58, vac: 1, cap: 0, hs: 0 },
 ];
-
-/** Ракурс «в фокусе» для каждого хотспота (только на первом экране). */
-const FOCUS: Record<HotspotId, { rot: [number, number]; zoom: number }> = {
-  pump: { rot: [0.25, -0.18], zoom: 1.18 },
-  zipper: { rot: [0.05, 0.12], zoom: 1.05 },
-  material: { rot: [0.05, -1.15], zoom: 1.08 },
-};
 
 const ease = (t: number) => t * t * (3 - 2 * t);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -123,14 +116,13 @@ export function BagRig({ lowPower }: { lowPower: boolean }) {
   useFrame((state, dt) => {
     const g = rig.current;
     if (!g) return;
-    const { viewport, clock } = state;
+    const { viewport } = state;
     const narrow = viewport.aspect < 0.85;
     const keys = narrow ? MOBILE : DESKTOP;
     const c = THREE.MathUtils.clamp(scroll.chapter, 0, 3);
     const k = reduced ? nearestKey(keys, c) : sample(keys, c);
-
     const fit = narrow ? Math.min(1, viewport.width / 3.6) : Math.min(1, viewport.width / 9.5);
-    let s = k.s * fit;
+    const s = k.s * fit;
     const inHero = c < 0.15;
 
     const want = inHero;
@@ -139,26 +131,12 @@ export function BagRig({ lowPower }: { lowPower: boolean }) {
       setDragEnabled(want);
     }
 
-    // хотспот открыт → сумка поворачивается к детали (только на первом экране)
+    // Клик по хотспоту только открывает карточку: поза, масштаб и камера не меняются.
+    // Автоматического вращения и «дыхания» нет — сумка стоит на месте; вращает только посетитель.
     const ui = getUi();
-    const focus = ui.hotspot && inHero ? FOCUS[ui.hotspot] : null;
-    if (focus) {
-      k.rot[0] = focus.rot[0];
-      k.rot[1] = focus.rot[1];
-      s *= focus.zoom;
-      if (!narrow) k.pos[0] -= 0.3;
-    }
-
-    // лёгкое «дыхание» на первом экране (выключено при reduced motion)
-    if (!reduced) {
-      const amt = 1 - THREE.MathUtils.clamp(c / 0.15, 0, 1);
-      const time = clock.elapsedTime;
-      k.pos[1] += Math.sin(time * 0.8) * 0.05 * amt;
-      k.rot[1] += Math.sin(time * 0.35) * 0.06 * amt;
-    }
 
     const targetVac = Math.max(ui.vacuum ? 1 : 0, k.vac);
-    const targetCap = Math.max(ui.hotspot === 'pump' && inHero ? 1 : 0, k.cap);
+    const targetCap = k.cap;
 
     if (reduced || !placed.current) {
       // reduced motion: мгновенная смена кадров без анимации; первый кадр — сразу в позу
@@ -195,7 +173,7 @@ export function BagRig({ lowPower }: { lowPower: boolean }) {
         snap
         speed={1.4}
         zoom={1}
-        polar={[-0.35, 0.45]}
+        polar={[-0.2, 0.25]}
         azimuth={[-Infinity, Infinity]}
         damping={0.3}
         cursor={dragEnabled}

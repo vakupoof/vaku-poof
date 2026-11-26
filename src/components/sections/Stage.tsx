@@ -24,6 +24,26 @@ export function Stage() {
     gsap.registerPlugin(ScrollTrigger);
     const root = stage.current!;
     const chapters = gsap.utils.toArray<HTMLElement>('[data-chapter]', root);
+    // Прогресс каждой главы хранится отдельно: при refresh/ресайзе ScrollTrigger
+    // вызывает onUpdate у всех триггеров по очереди, поэтому «текущая глава»
+    // считается по ВСЕМ прогрессам сразу, а не по последнему вызову.
+    const progress = chapters.map(() => 0);
+    const recompute = () => {
+      let c = 0;
+      for (let i = progress.length - 1; i >= 0; i--) {
+        if (progress[i] > 0) {
+          c = i + progress[i];
+          break;
+        }
+      }
+      scroll.chapter = c;
+      // контролы первого экрана исчезают в начале первой главы
+      if (controls.current) {
+        const o = Math.max(0, 1 - (progress[0] ?? 0) * 2.2);
+        controls.current.style.opacity = String(o);
+        controls.current.style.pointerEvents = o < 0.2 ? 'none' : 'auto';
+      }
+    };
     const ctx = gsap.context(() => {
       chapters.forEach((el, i) => {
         ScrollTrigger.create({
@@ -31,16 +51,12 @@ export function Stage() {
           start: 'top bottom',
           end: 'center center',
           onUpdate: (self) => {
-            scroll.chapter = i + self.progress;
-            // контролы первого экрана исчезают в начале первой главы
-            if (i === 0 && controls.current) {
-              const o = Math.max(0, 1 - self.progress * 2.2);
-              controls.current.style.opacity = String(o);
-              controls.current.style.pointerEvents = o < 0.2 ? 'none' : 'auto';
-            }
+            progress[i] = self.progress;
+            recompute();
           },
-          onLeaveBack: () => {
-            scroll.chapter = i;
+          onRefresh: (self) => {
+            progress[i] = self.progress;
+            recompute();
           },
         });
       });
@@ -51,7 +67,7 @@ export function Stage() {
   return (
     <section id="tech" ref={stage} className="stage-bg relative">
       {/* Липкий слой с 3D */}
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+      <div className="sticky top-0 h-[100svh] w-full select-none overflow-hidden">
         <HeroCanvas stage={stage} />
         <HotspotLayer />
         <div
@@ -70,7 +86,7 @@ export function Stage() {
         {/* 0. Первый экран */}
         <div className="mx-auto flex h-[100svh] max-w-[1400px] flex-col px-5 pt-24 md:px-10 md:pt-28">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink/50">Vaku Poof · Model S · 20 л</p>
-          <h1 className="mt-3 max-w-[13ch] text-[clamp(2.4rem,6.4vw,5.6rem)] font-semibold leading-[0.95] tracking-[-0.035em]">
+          <h1 className="mt-3 max-w-[13ch] md:max-w-[9ch] text-[clamp(2.4rem,6.4vw,5.6rem)] font-semibold leading-[0.95] tracking-[-0.035em]">
             Вакуум одной кнопкой
           </h1>
           <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed text-ink/65 md:text-base">
@@ -81,7 +97,7 @@ export function Stage() {
         {/* 1. Насос в работе — длинная глава: скролл ведёт поворот и сжатие */}
         <Chapter side="left" index="01" kicker="Насос в работе" tall>
           <h2 className="chapter-title">Удерживайте 2&nbsp;секунды — дальше насос сам</h2>
-          <p className="chapter-text">
+          <p className="chapter-text hidden sm:block">
             Встроенный электронасос откачивает воздух, и сумка становится вдвое тоньше. Вмещает в&nbsp;2&nbsp;раза больше вещей.
           </p>
           <div className="mt-5 flex items-baseline justify-between rounded-xl bg-ink px-4 py-3 text-paper">
@@ -154,7 +170,7 @@ function Chapter({
   if (tall) {
     return (
       <div data-chapter className="relative mx-auto min-h-[240svh] max-w-[1400px] px-5 md:px-10">
-        <div className="sticky top-[46svh] pt-[2svh] md:top-[14svh] md:pt-0">
+        <div className="sticky top-[58svh] pt-[2svh] md:top-[14svh] md:pt-0">
           <div data-reveal className={`chapter-card w-full md:w-[min(440px,38vw)] ${side === 'right' ? 'md:ml-auto' : ''}`}>
             <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink/45">
               {index} — {kicker}
