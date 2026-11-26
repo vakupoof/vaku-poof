@@ -33,12 +33,12 @@ export function Waitlist() {
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
         <div className="grid gap-10 md:grid-cols-2 md:items-end">
           <h2 data-reveal className="max-w-[14ch] text-[clamp(2rem,4.5vw,3.8rem)] font-semibold leading-[1] tracking-[-0.03em]">
-            Узнайте первыми о новых моделях
+            Оставьте заявку — мы свяжемся
           </h2>
           <div data-reveal className="min-w-0">
             {done ? (
               <p className="rounded-2xl bg-white/5 p-6 text-lg">
-                Готово — вы в листе ожидания {products.find((p) => p.id === model)?.name}.
+                Готово — заявка принята: {products.find((p) => p.id === model)?.name}.
               </p>
             ) : (
               <form onSubmit={submit} className="flex flex-col gap-3">

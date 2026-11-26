@@ -5,10 +5,9 @@ const MODELS = [
     id: 'model-s',
     name: 'Model S',
     volume: '20 л',
-    video: 'model-s-hero-compress',
-    label: 'Vaku Poof Model S сжимается и ложится в чемодан',
+    video: 'model-s-black-compress',
+    label: 'Чёрная Vaku Poof Model S сжимается после нажатия кнопки насоса',
     text: 'Ручная кладь и небольшой чемодан.',
-    facts: ['200 г', '43 × 26 × 18 см'],
     colors: 'Black 20 · Khaki 20',
   },
   {
@@ -18,12 +17,17 @@ const MODELS = [
     video: 'model-m-in-suitcase',
     label: 'Сжатые сумки Vaku Poof Model M в чемодане',
     text: 'Для длинных поездок и большого чемодана.',
-    facts: ['50 × 35 × 20 см', '≈14 футболок'],
     colors: 'Black 35 · Grey 35 · Khaki 35',
   },
 ];
 
-/** «Две модели в деле»: обе модели показаны в работе, коротко и без перегруза. */
+/** Полоса фактов под карточками: «до −50%» и компактные данные обеих моделей. */
+const FACTS = [
+  { name: 'Model S', rows: [['Объём', '20 л'], ['Вес', '200 г'], ['Размеры', '43 × 26 × 18 см']] },
+  { name: 'Model M', rows: [['Объём', '35 л'], ['Вес', '250 г'], ['Размеры', '50 × 35 × 20 см']] },
+];
+
+/** «Два размера — одна технология»: обе модели в деле и компактная полоса фактов. */
 export function Lineup() {
   return (
     <section id="lineup" className="bg-paper py-32 md:py-48">
@@ -45,28 +49,50 @@ export function Lineup() {
                   {m.name} · {m.volume}
                 </span>
               </div>
-              <div className="mt-6 flex items-end justify-between gap-6">
-                <div>
-                  <h3 className="text-2xl font-medium tracking-tight md:text-3xl">{m.name}</h3>
-                  <p className="mt-1 text-ink/55">{m.text}</p>
-                  <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink/40">{m.colors}</p>
-                </div>
-                <ul className="text-right text-[15px] leading-relaxed text-ink/70">
-                  <li className="text-[clamp(1.6rem,3vw,2.4rem)] font-semibold leading-none tracking-[-0.03em] text-ink">
-                    {m.volume}
-                  </li>
-                  {m.facts.map((f) => (
-                    <li key={f} className="mt-1">
-                      {f}
-                    </li>
-                  ))}
-                </ul>
+              <div className="mt-6">
+                <h3 className="text-2xl font-medium tracking-tight md:text-3xl">{m.name}</h3>
+                <p className="mt-1 text-ink/55">{m.text}</p>
+                <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink/40">{m.colors}</p>
               </div>
             </article>
           ))}
         </div>
 
-        <div data-reveal className="mt-20 text-center md:mt-28">
+        {/* Полоса фактов */}
+        <div
+          data-reveal
+          className="mt-24 grid gap-px overflow-hidden rounded-[28px] bg-ink/10 ring-1 ring-ink/10 md:mt-32 md:grid-cols-[1.05fr_1fr_1fr]"
+        >
+          <div className="flex flex-col justify-center bg-ink px-7 py-8 text-paper md:px-9 md:py-10">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper/50">До</p>
+            <p className="mt-1 flex items-baseline gap-3">
+              <span
+                data-count="50"
+                data-prefix="−"
+                data-suffix="%"
+                className="text-[clamp(3rem,5.4vw,4.8rem)] font-semibold leading-none tracking-[-0.05em] tabular-nums"
+              >
+                −50%
+              </span>
+              <span className="text-paper/60">объёма</span>
+            </p>
+          </div>
+          {FACTS.map((f) => (
+            <div key={f.name} className="bg-paper px-7 py-8 md:px-9 md:py-10">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink/45">{f.name}</p>
+              <dl className="mt-4 space-y-2.5">
+                {f.rows.map(([k, v]) => (
+                  <div key={k} className="flex items-baseline justify-between gap-4">
+                    <dt className="text-ink/50">{k}</dt>
+                    <dd className="text-lg font-medium tracking-tight">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+
+        <div data-reveal className="mt-16 text-center md:mt-20">
           <a
             href="#catalog"
             className="inline-block rounded-full border border-ink/20 px-8 py-4 text-[15px] transition-colors hover:bg-ink hover:text-paper"

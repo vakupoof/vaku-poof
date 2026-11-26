@@ -1,11 +1,11 @@
 /**
  * Цены — единственное место, где их нужно вписать.
  * null → на сайте показывается «Цена скоро».
- * Пример: 'model-s': 4990
+ * Model S — 2 200 ₽, Model M — 2 500 ₽ (подтверждено владельцем).
  */
 export const PRICES_RUB: Record<string, number | null> = {
-  'model-s': null,
-  'model-m': null,
+  'model-s': 2200,
+  'model-m': 2500,
   'model-l': null,
 };
 

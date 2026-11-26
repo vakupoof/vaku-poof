@@ -112,11 +112,10 @@ function ProductCard({ product: p }: { product: Product }) {
         {available ? (
           <button
             type="button"
-            disabled
-            className="w-full cursor-not-allowed rounded-full bg-ink py-3.5 text-[15px] text-paper/80"
-            title="Продажи откроются после объявления цены"
+            onClick={toWaitlist}
+            className="w-full rounded-full bg-ink py-3.5 text-[15px] text-paper transition-transform hover:scale-[1.02]"
           >
-            Скоро в продаже
+            Оставить заявку
           </button>
         ) : (
           <button
