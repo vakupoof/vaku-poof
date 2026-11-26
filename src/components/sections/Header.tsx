@@ -1,3 +1,4 @@
+import { HeaderScroll } from '@/components/HeaderScroll';
 import { CartButton } from '@/components/cart/CartButton';
 
 const NAV = [
@@ -11,7 +12,8 @@ const NAV = [
 export function Header() {
   return (
     <>
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 mix-blend-difference text-white">
+    <HeaderScroll />
+    <header className="site-hdr pointer-events-none fixed inset-x-0 top-0 z-50 mix-blend-difference text-white">
       <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-5 md:px-10">
         <a href="#hero" className="pointer-events-auto text-[17px] font-semibold tracking-[-0.02em]">
           Vaku&nbsp;Poof
@@ -31,7 +33,7 @@ export function Header() {
         Внутри — тот же flex-ряд, что и в шапке: невидимая копия надписи задаёт её ширину,
         значок стоит правее через gap и не может её перекрыть, без абсолютных координат.
       */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-50">
+      <div className="site-hdr pointer-events-none fixed inset-x-0 top-0 z-50">
         <div className="mx-auto flex min-h-9 max-w-[1400px] items-center gap-3 px-5 py-5 md:gap-4 md:px-10">
           <span aria-hidden className="invisible text-[17px] font-semibold tracking-[-0.02em]">
             Vaku&nbsp;Poof

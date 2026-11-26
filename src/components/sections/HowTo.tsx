@@ -3,15 +3,48 @@
 import { useRef, useState } from 'react';
 import { LoopVideo } from '@/components/ui/LoopVideo';
 
-type Step = { n: string; title: string; video: string; label: string };
+type Step = { n: string; title: string; video: string; label: string; icon: React.ReactNode };
+
+const ic = { viewBox: '0 0 24 24', className: 'h-3.5 w-3.5', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
+const ICONS = {
+  clothes: (
+    <svg {...ic}>
+      <path d="M8 4 3 7l2.500 4L8 10v10h8V10l2.500 1L21 7l-5-3a4 4 0 0 1-8 0Z" />
+    </svg>
+  ),
+  zip: (
+    <svg {...ic}>
+      <path d="M12 3v18M9 6h3M12 9h3M9 12h3M12 15h3" />
+      <rect x="9.500" y="17" width="5" height="4" rx="1" />
+    </svg>
+  ),
+  pump: (
+    <svg {...ic}>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 7v5" />
+    </svg>
+  ),
+  valve: (
+    <svg {...ic}>
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  ),
+  suitcase: (
+    <svg {...ic}>
+      <rect x="4" y="7" width="16" height="12" rx="2" />
+      <path d="M9 7V5h6v2M9 11v4M15 11v4" />
+    </svg>
+  ),
+};
 
 /** Пять шагов — на всех клипах одна и та же коричневая Model M (35 л) из одного видео. */
 const STEPS: Step[] = [
-  { n: '01', title: 'Откройте и положите вещи', video: 'model-m-step-1-fill', label: 'Вещи кладут в открытую сумку' },
-  { n: '02', title: 'Плотно застегните молнию', video: 'model-m-step-2-zip', label: 'Герметичная молния застёгивается до упора' },
-  { n: '03', title: 'Удерживайте кнопку насоса 2 секунды', video: 'model-m-step-3-pump', label: 'Нажатие кнопки встроенного насоса, сумка сжимается' },
-  { n: '04', title: 'После сжатия закройте крышку', video: 'model-m-step-4-done', label: 'Сжатая сумка с закрытым клапаном' },
-  { n: '05', title: 'Положите сжатую сумку в чемодан или рюкзак', video: 'model-m-step-5-pack', label: 'Сжатые коричневые сумки Vaku Poof Model M укладывают в чемодан' },
+  { n: '01', title: 'Откройте и положите вещи', video: 'model-m-step-1-fill', label: 'Вещи кладут в открытую сумку', icon: ICONS.clothes },
+  { n: '02', title: 'Плотно застегните молнию', video: 'model-m-step-2-zip', label: 'Герметичная молния застёгивается до упора', icon: ICONS.zip },
+  { n: '03', title: 'Удерживайте кнопку насоса 2 секунды', video: 'model-m-step-3-pump', label: 'Нажатие кнопки встроенного насоса, сумка сжимается', icon: ICONS.pump },
+  { n: '04', title: 'После сжатия закройте крышку', video: 'model-m-step-4-done', label: 'Сжатая сумка с закрытым клапаном', icon: ICONS.valve },
+  { n: '05', title: 'Положите сжатую сумку в чемодан или рюкзак', video: 'model-m-step-5-pack', label: 'Сжатые коричневые сумки Vaku Poof Model M укладывают в чемодан', icon: ICONS.suitcase },
 ];
 
 export function HowTo() {
@@ -52,14 +85,12 @@ export function HowTo() {
             <li key={s.n} data-reveal className={`w-[78%] shrink-0 snap-center md:w-auto md:shrink ${i % 2 === 1 ? 'lg:mt-12' : ''}`}>
               <div className="relative aspect-square overflow-hidden rounded-[28px] bg-white">
                 <LoopVideo name={s.video} label={s.label} className="absolute inset-0 h-full w-full object-cover" />
-                <span className="absolute left-3 top-3 rounded-full bg-paper/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] backdrop-blur">
-                  Model M · 35 л
+                <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-paper/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] backdrop-blur">
+                  {s.icon}
+                  Шаг {i + 1}
                 </span>
               </div>
-              <div className="mt-5 flex gap-4">
-                <span className="font-mono text-sm text-ink/40">{s.n}</span>
-                <p className="text-lg font-medium leading-snug tracking-tight">{s.title}</p>
-              </div>
+              <p className="mt-5 text-lg font-medium leading-snug tracking-tight">{s.title}</p>
             </li>
           ))}
         </ol>
