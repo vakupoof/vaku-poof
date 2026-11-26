@@ -1,4 +1,3 @@
-import { asset } from '@/lib/asset';
 import { LoopVideo } from '@/components/ui/LoopVideo';
 
 type Step = { n: string; title: string; video: string; label: string };
@@ -16,30 +15,13 @@ export function HowTo() {
   return (
     <section id="how" className="bg-bone py-32 md:py-48">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
-        <div data-reveal className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-          <div>
+        <div data-reveal>
           <p className="inline-block rounded-full bg-ink px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-paper">
             5 шагов
           </p>
           <h2 className="mt-5 max-w-[14ch] text-[clamp(2.8rem,7vw,6.2rem)] font-bold leading-[0.95] tracking-[-0.045em] text-ink">
             Как это работает
           </h2>
-          </div>
-          <figure className="w-full max-w-[220px] shrink-0">
-            <picture>
-              <source srcSet={asset('images/scenes/model-s-plane-scene.webp')} type="image/webp" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={asset('images/scenes/model-s-plane-scene.jpg')}
-                alt="Пассажир в салоне самолёта достаёт вещи из сумки с насосом"
-                width={385}
-                height={566}
-                loading="lazy"
-                className="block h-auto w-full rounded-[22px]"
-              />
-            </picture>
-            <figcaption className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink/50">Ручная кладь</figcaption>
-          </figure>
         </div>
 
         <ol className="mt-16 grid grid-cols-1 gap-x-6 gap-y-14 sm:grid-cols-2 md:mt-24 lg:grid-cols-5">
