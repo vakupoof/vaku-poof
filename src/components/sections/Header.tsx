@@ -1,7 +1,7 @@
 const NAV = [
   { href: '#how', label: 'Как работает' },
-  { href: '#catalog', label: 'Модели' },
-  { href: '#specs', label: 'Характеристики' },
+  { href: '#catalog', label: 'Цены' },
+  { href: '#specs', label: 'Модели' },
 ];
 
 export function Header() {

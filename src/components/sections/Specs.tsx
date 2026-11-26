@@ -1,5 +1,4 @@
 import { compareSpecs } from '@/data/products';
-import { formatPrice } from '@/config/pricing';
 import { Picture } from '@/components/ui/Picture';
 
 const MODELS = [
@@ -33,9 +32,9 @@ export function Specs() {
     <section id="specs" className="bg-paper py-32 md:py-44">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
         <div data-reveal>
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink/45">Технический паспорт</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink/45">Сравнение характеристик S и M</p>
           <h2 className="mt-3 text-[clamp(2rem,4.5vw,3.8rem)] font-semibold leading-[1] tracking-[-0.03em]">
-            Сравнение моделей
+            Модели
           </h2>
         </div>
 
@@ -66,7 +65,7 @@ export function Specs() {
 
           {/* Таблица сравнения */}
           <dl data-reveal className="mt-12 divide-y divide-ink/10 border-y border-ink/10 md:mt-16">
-            {[...compareSpecs.slice(0, 3), { label: 'Цена', s: formatPrice('model-s'), m: formatPrice('model-m') }, ...compareSpecs.slice(3)].map((row) => (
+            {compareSpecs.map((row) => (
               <div
                 key={row.label}
                 className="grid grid-cols-2 gap-x-4 gap-y-2 py-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)_minmax(0,1.3fr)] md:gap-x-8"

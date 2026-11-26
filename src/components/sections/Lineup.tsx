@@ -57,7 +57,7 @@ export function Lineup() {
 
         <div data-reveal className="mt-16 text-center md:mt-20">
           <a
-            href="#catalog"
+            href="#specs"
             className="inline-block rounded-full border border-ink/20 px-8 py-4 text-[15px] transition-colors hover:bg-ink hover:text-paper"
           >
             Сравнить модели

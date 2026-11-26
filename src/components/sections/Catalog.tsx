@@ -13,7 +13,7 @@ export function Catalog() {
     <section id="catalog" className="bg-bone py-24 md:py-36">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
         <div data-reveal className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <h2 className="text-[clamp(2rem,4.5vw,3.8rem)] font-semibold leading-[1] tracking-[-0.03em]">Модели</h2>
+          <h2 className="text-[clamp(2rem,4.5vw,3.8rem)] font-semibold leading-[1] tracking-[-0.03em]">Цены</h2>
           <p className="max-w-[36ch] text-ink/60">Одна технология — три размера. Model S и Model M уже в линейке, Model L на подходе.</p>
         </div>
         <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-3">
