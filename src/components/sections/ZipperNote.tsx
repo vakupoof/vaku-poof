@@ -11,6 +11,25 @@ const NOTES = [
   },
 ];
 
+const SHORT = [
+  {
+    text: 'Тугой ход в начале = норма, а не брак',
+    icon: (
+      <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M5 12l4 4 10-10" />
+      </svg>
+    ),
+  },
+  {
+    text: 'Закрывайте до упора для вакуума',
+    icon: (
+      <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M4 12h12M12 7l5 5-5 5M20 5v14" />
+      </svg>
+    ),
+  },
+];
+
 /** Памятка про герметичную молнию: почему она тугая и как правильно закрывать. */
 export function ZipperNote() {
   return (
@@ -21,8 +40,16 @@ export function ZipperNote() {
           <h2 className="mt-3 max-w-[14ch] text-[clamp(2rem,4.5vw,3.8rem)] font-semibold leading-[1] tracking-[-0.03em]">
             Герметичная молния
           </h2>
-          <p className="mt-5 max-w-[42ch] text-ink/60">Две вещи, которые стоит знать, чтобы сумка держала вакуум.</p>
-          <ol className="mt-10 divide-y divide-ink/10 border-y border-ink/10">
+          <ul className="mt-6 grid gap-3 md:hidden">
+            {SHORT.map((n) => (
+              <li key={n.text} className="flex items-center gap-4 rounded-2xl bg-ink px-4 py-4 text-paper">
+                <span className="shrink-0 text-lime">{n.icon}</span>
+                <span className="text-[16px] font-medium leading-snug">{n.text}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 hidden max-w-[42ch] text-ink/60 md:block">Две вещи, которые стоит знать, чтобы сумка держала вакуум.</p>
+          <ol className="mt-10 hidden divide-y divide-ink/10 border-y border-ink/10 md:block">
             {NOTES.map((n, i) => (
               <li key={n.title} className="flex gap-5 py-6">
                 <span className="mt-1 font-mono text-[12px] text-ink/40">0{i + 1}</span>

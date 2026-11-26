@@ -24,7 +24,7 @@ export function WaterTest() {
           <h2 className="mt-3 max-w-[12ch] text-[clamp(2rem,4.5vw,3.8rem)] font-semibold leading-[1] tracking-[-0.03em]">
             Вода остаётся снаружи
           </h2>
-          <p className="mt-5 max-w-[44ch] text-paper/60">
+          <p className="mt-5 hidden max-w-[44ch] text-paper/60 md:block">
             Водонепроницаемый нейлон рипстоп и герметичная молния. Сумку можно облить — вещи внутри остаются сухими.
           </p>
           <ul className="mt-10 grid gap-3 sm:grid-cols-3">
@@ -35,11 +35,11 @@ export function WaterTest() {
             ].map(([v, l]) => (
               <li key={v} className="rounded-2xl bg-white/[0.05] p-4 ring-1 ring-white/10">
                 <p className="text-lg font-semibold leading-tight tracking-tight">{v}</p>
-                <p className="mt-2 text-[12px] leading-snug text-paper/50">{l}</p>
+                <p className="mt-2 hidden text-[12px] leading-snug text-paper/50 md:block">{l}</p>
               </li>
             ))}
           </ul>
-          <figure className="mt-6 overflow-hidden rounded-2xl ring-1 ring-white/10">
+          <figure className="mt-6 hidden overflow-hidden md:block rounded-2xl ring-1 ring-white/10">
             <div className="relative aspect-[3/2]">
               <Picture
                 base="images/model-s/black/model-s-black-material-01"

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { products, Product } from '@/data/products';
 import { formatPrice } from '@/config/pricing';
 import { SHOP } from '@/config/shop';
@@ -9,6 +9,23 @@ import { addToCart, changeQty, useCart } from '@/lib/cart';
 
 /** Карточки моделей в стиле Bellroy / Monos: только товары в наличии (S и M). */
 export function Catalog() {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+
+  // на телефоне карточки — горизонтальный snap-слайдер; индикатор по ближайшей карточке
+  const onScroll = () => {
+    const el = trackRef.current;
+    const card = el?.firstElementChild as HTMLElement | null;
+    if (!el || !card) return;
+    setActive(Math.round(el.scrollLeft / (card.offsetWidth + 16)));
+  };
+  const goTo = (i: number) => {
+    const el = trackRef.current;
+    const card = el?.children[i] as HTMLElement | undefined;
+    if (el && card) el.scrollTo({ left: i * (card.offsetWidth + 16), behavior: 'smooth' });
+  };
+  const cur = products[Math.min(active, products.length - 1)];
+
   return (
     <section id="catalog" className="bg-bone py-24 md:py-36">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
@@ -22,10 +39,30 @@ export function Catalog() {
           </div>
           <p className="max-w-[36ch] text-ink/60">Одна технология — два размера. Выберите модель и цвет.</p>
         </div>
-        <div className="mx-auto mt-14 grid max-w-[1000px] grid-cols-1 gap-5 md:grid-cols-2">
+        <div
+          ref={trackRef}
+          onScroll={onScroll}
+          className="-mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] md:mx-auto md:mt-14 md:grid md:max-w-[1000px] md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
+        >
           {products.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
+        </div>
+        <div className="mt-5 flex items-center justify-center gap-2 md:hidden" role="tablist" aria-label="Модели">
+          {products.map((p, i) => (
+            <button
+              key={p.id}
+              type="button"
+              role="tab"
+              aria-selected={active === i}
+              aria-label={`${p.name} (${p.volumeL} л)`}
+              onClick={() => goTo(i)}
+              className={`h-2 rounded-full transition-all ${active === i ? 'w-6 bg-ink' : 'w-2 bg-ink/25'}`}
+            />
+          ))}
+          <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink/45">
+            {cur.name} · {cur.volumeL} л
+          </span>
         </div>
       </div>
     </section>
@@ -40,7 +77,7 @@ function ProductCard({ product: p }: { product: Product }) {
   const inCart = items.find((i) => i.productId === p.id && i.colorId === color.id)?.qty ?? 0;
 
   return (
-    <article data-reveal className="group flex flex-col">
+    <article data-reveal className="group flex w-[82%] shrink-0 snap-center flex-col md:w-auto md:shrink">
       <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-white">
         <Picture
           key={photos[0]}
