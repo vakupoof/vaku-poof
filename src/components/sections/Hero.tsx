@@ -5,10 +5,10 @@ import { gsap } from 'gsap';
 import { LoopVideo } from '@/components/ui/LoopVideo';
 
 /**
- * Hero: один чистый визуальный хук — зацикленное видео самого сжатия
- * (пухлая сумка → нажатие на насос → плоский блок ложится в чемодан)
- * и лаконичный акцент «−50% объёма». Всё остальное — ниже по странице.
- * При prefers-reduced-motion — сразу конечное состояние, видео без автозапуска.
+ * Hero: понятный заголовок на 3 строки + один визуальный хук — зацикленное видео
+ * сжатия Model M (нажатие на насос → сумка сжимается) и значок «−50% объёма».
+ * Всё остальное — ниже по странице. При prefers-reduced-motion — сразу конечное
+ * состояние, видео без автозапуска.
  */
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -58,20 +58,22 @@ export function Hero() {
     <section id="hero" ref={root} className="hero-bg relative overflow-hidden pb-20 pt-28 md:pb-24 md:pt-32">
       <div className="mx-auto grid max-w-[1400px] items-center gap-12 px-5 md:px-10 lg:min-h-[calc(100svh-9rem)] lg:grid-cols-[minmax(0,5.4fr)_minmax(0,6fr)] lg:gap-16">
         <div className="relative z-10">
-          <h1 className="text-[clamp(2.7rem,5vw,5.4rem)] font-semibold leading-[0.95] tracking-[-0.045em]">
-            <span className="block overflow-hidden pb-[0.1em]">
-              <span data-hero-word className="block">
-                Вдвое меньше.
+          <h1 className="text-[clamp(2.6rem,4.9vw,5.2rem)] font-semibold leading-[0.97] tracking-[-0.045em]">
+            {['До 50% места', 'в чемодане —'].map((line) => (
+              <span key={line} className="block overflow-hidden pb-[0.1em]">
+                <span data-hero-word className="block">
+                  {line}
+                </span>
               </span>
-            </span>
+            ))}
             <span className="block overflow-hidden pb-[0.1em]">
               <span data-hero-word className="block text-ink/40">
-                Одной кнопкой.
+                одной кнопкой
               </span>
             </span>
           </h1>
-          <p data-hero-fade className="mt-6 max-w-[30ch] text-[17px] leading-relaxed text-ink/60 md:text-lg">
-            Сумка со встроенным насосом для чемодана.
+          <p data-hero-fade className="mt-6 max-w-[34ch] text-[17px] leading-relaxed text-ink/60 md:text-lg">
+            Вакуумные сумки со встроенным насосом: Model&nbsp;S и Model&nbsp;M.
           </p>
           <a
             data-hero-fade
@@ -87,8 +89,8 @@ export function Hero() {
           className="relative mx-auto aspect-square w-full max-w-[640px] overflow-hidden rounded-[36px] bg-ink shadow-[0_50px_100px_-40px_rgba(14,14,15,0.55)] lg:mx-0 lg:ml-auto"
         >
           <LoopVideo
-            name="model-s-hero-compress"
-            label="Сумка Vaku Poof сжимается после нажатия кнопки насоса и ложится в чемодан"
+            name="model-m-hero-compress"
+            label="Сумка Vaku Poof Model M сжимается после нажатия кнопки встроенного насоса"
             className="absolute inset-0 h-full w-full object-cover"
             priority
           />

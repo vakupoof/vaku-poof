@@ -1,18 +1,22 @@
 import { LoopVideo } from '@/components/ui/LoopVideo';
 import { Picture } from '@/components/ui/Picture';
 
-type Step =
-  | { n: string; title: string; video: string; label: string }
-  | { n: string; title: string; photo: string };
+type Step = { n: string; title: string; model: string } & (
+  | { video: string; label: string }
+  | { photo: string }
+);
 
+/**
+ * Четыре шага — клипы чередуются по моделям: там, где механизм виден нагляднее.
+ * Шаги 1 и 3 — Model M (35 л), шаг 2 — Model S (20 л), шаг 4 — фото крышки Model S.
+ */
 const STEPS: Step[] = [
-  { n: '01', title: 'Откройте и положите вещи', video: 'model-s-step-1-fill', label: 'Вещи кладут в открытую сумку' },
-  { n: '02', title: 'Плотно застегните молнию', video: 'model-s-step-2-zip', label: 'Герметичная молния застёгивается' },
-  { n: '03', title: 'Удерживайте кнопку насоса 2 секунды', video: 'model-s-compress', label: 'Нажатие кнопки встроенного насоса' },
-  { n: '04', title: 'После сжатия закройте крышку', photo: 'images/model-s/black/model-s-black-pump-03' },
+  { n: '01', title: 'Откройте и положите вещи', model: 'Model M · 35 л', video: 'model-m-step-1-fill', label: 'Вещи кладут в открытую сумку' },
+  { n: '02', title: 'Плотно застегните молнию', model: 'Model S · 20 л', video: 'model-s-step-2-zip', label: 'Герметичная молния застёгивается' },
+  { n: '03', title: 'Удерживайте кнопку насоса 2 секунды', model: 'Model M · 35 л', video: 'model-m-step-3-pump', label: 'Нажатие кнопки встроенного насоса, сумка сжимается' },
+  { n: '04', title: 'После сжатия закройте крышку', model: 'Model S · 20 л', photo: 'images/model-s/black/model-s-black-pump-03' },
 ];
 
-/** Четыре шага: короткие зацикленные клипы (шаги 1–3) и фото крышки (шаг 4). */
 export function HowTo() {
   return (
     <section id="how" className="bg-bone py-32 md:py-48">
@@ -38,6 +42,9 @@ export function HowTo() {
                     fill
                   />
                 )}
+                <span className="absolute left-3 top-3 rounded-full bg-paper/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] backdrop-blur">
+                  {s.model}
+                </span>
               </div>
               <div className="mt-5 flex gap-4">
                 <span className="font-mono text-sm text-ink/40">{s.n}</span>

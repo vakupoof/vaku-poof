@@ -14,7 +14,7 @@ export function Catalog() {
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
         <div data-reveal className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <h2 className="text-[clamp(2rem,4.5vw,3.8rem)] font-semibold leading-[1] tracking-[-0.03em]">Модели</h2>
-          <p className="max-w-[36ch] text-ink/60">Одна технология — три размера. Начинаем с Model S, M и L уже на подходе.</p>
+          <p className="max-w-[36ch] text-ink/60">Одна технология — три размера. Model S и Model M уже в линейке, Model L на подходе.</p>
         </div>
         <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-3">
           {products.map((p) => (
@@ -46,19 +46,23 @@ function ProductCard({ product: p }: { product: Product }) {
               key={photos[0]}
               base={photos[0]}
               alt={`${p.name} ${color.name}`}
+              widths={p.media.widths}
+              ratio={p.media.ratio}
               sizes="(min-width: 768px) 33vw, 100vw"
               fill
-              imgClassName="object-center scale-[1.08] transition-opacity duration-500"
+              imgClassName={`${p.media.imgClass} transition-opacity duration-500`}
             />
             {photos[1] && (
               <Picture
                 key={photos[1]}
                 base={photos[1]}
                 alt=""
+                widths={p.media.widths}
+                ratio={p.media.ratio}
                 sizes="(min-width: 768px) 33vw, 100vw"
                 fill
                 className="opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                imgClassName="object-center scale-[1.08]"
+                imgClassName={p.media.imgClass}
               />
             )}
           </>

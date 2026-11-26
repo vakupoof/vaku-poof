@@ -7,7 +7,7 @@ interface UiState {
   waitlistModel: string;
 }
 
-let state: UiState = { waitlistModel: 'model-m' };
+let state: UiState = { waitlistModel: 'model-l' };
 const listeners = new Set<() => void>();
 
 export function setUi(patch: Partial<UiState>) {

@@ -1,5 +1,6 @@
 import { Header } from '@/components/sections/Header';
 import { Hero } from '@/components/sections/Hero';
+import { Lineup } from '@/components/sections/Lineup';
 import { BeforeAfter } from '@/components/sections/BeforeAfter';
 import { Explore } from '@/components/sections/Explore';
 import { WaterTest } from '@/components/sections/WaterTest';
@@ -16,6 +17,7 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
+        <Lineup />
         <BeforeAfter />
         <HowTo />
         <Explore />

@@ -1,6 +1,6 @@
 const NAV = [
-  { href: '#explore', label: 'Сумка' },
-  { href: '#water', label: 'Водозащита' },
+  { href: '#how', label: 'Как работает' },
+  { href: '#explore', label: 'Устройство' },
   { href: '#catalog', label: 'Модели' },
   { href: '#specs', label: 'Характеристики' },
 ];
@@ -19,8 +19,8 @@ export function Header() {
             </a>
           ))}
         </nav>
-        <a href="#catalog" className="pointer-events-auto font-mono text-[12px] uppercase tracking-[0.15em]">
-          Каталог →
+        <a href="#waitlist" className="pointer-events-auto font-mono text-[12px] uppercase tracking-[0.15em]">
+          Лист ожидания →
         </a>
       </div>
     </header>
