@@ -52,7 +52,7 @@ export const products: Product[] = [
     colors: [
       {
         id: 'black',
-        name: 'Black 20',
+        name: 'Чёрный',
         swatch: SWATCH.black,
         photos: [
           `${S}/black/model-s-black-01`,
@@ -63,7 +63,7 @@ export const products: Product[] = [
       },
       {
         id: 'khaki',
-        name: 'Khaki 20',
+        name: 'Коричневый',
         swatch: SWATCH.khaki,
         photos: [
           `${S}/khaki/model-s-khaki-01`,
@@ -83,11 +83,11 @@ export const products: Product[] = [
     // фото Model M — готовые портреты 4:5 (бирка поставщика с фото удалена)
     media: { widths: [800, 1120], ratio: [4, 5], imgClass: 'object-center' },
     colors: [
-      { id: 'black', name: 'Black 35', swatch: SWATCH.black, photos: [`${M}/black/model-m-black-01`] },
-      { id: 'grey', name: 'Grey 35', swatch: SWATCH.grey, photos: [`${M}/grey/model-m-grey-01`] },
+      { id: 'black', name: 'Чёрный', swatch: SWATCH.black, photos: [`${M}/black/model-m-black-01`] },
+      { id: 'grey', name: 'Серый', swatch: SWATCH.grey, photos: [`${M}/grey/model-m-grey-01`] },
       {
         id: 'khaki',
-        name: 'Khaki 35',
+        name: 'Коричневый',
         swatch: SWATCH.khaki,
         photos: [`${M}/khaki/model-m-khaki-01`, `${M}/khaki/model-m-khaki-02`, `${M}/khaki/model-m-khaki-03`],
       },
@@ -105,27 +105,18 @@ export const products: Product[] = [
 ];
 
 /**
- * Сравнение Model S и Model M. Данные подтверждены владельцем:
+ * Сравнение Model S и Model M (только отличающиеся параметры). Данные подтверждены владельцем:
  * насосы у обеих моделей идентичны (USB Type-C, удержание кнопки 2 с, 20 циклов от заряда).
- * `differs: true` — параметр различается между моделями и подсвечивается акцентным цветом.
  */
 export interface CompareRow {
   label: string;
   s: string;
   m: string;
-  differs?: boolean;
 }
 
 export const compareSpecs: CompareRow[] = [
-  { label: 'Объём', s: '20 л', m: '35 л', differs: true },
-  { label: 'Размеры', s: '43 × 26 × 18 см', m: '50 × 35 × 20 см', differs: true },
-  { label: 'Вес', s: '200 г', m: '250 г', differs: true },
-  { label: 'Материал', s: 'Нейлон рипстоп, водонепроницаемый и износостойкий', m: 'Нейлон рипстоп, водонепроницаемый и износостойкий' },
-  { label: 'Молния', s: 'Высокопрочная герметичная', m: 'Высокопрочная герметичная' },
-  { label: 'Насос', s: 'Встроенный электрический', m: 'Встроенный электрический' },
-  { label: 'Включение', s: 'Удержание кнопки 2 секунды', m: 'Удержание кнопки 2 секунды' },
-  { label: 'Зарядка', s: 'USB Type-C, световой индикатор', m: 'USB Type-C, световой индикатор' },
-  { label: 'Автономность', s: '20 использований от одного заряда', m: '20 использований от одного заряда' },
-  { label: 'Экономия места', s: 'До 50%', m: 'До 50%' },
-  { label: 'Расцветки', s: 'Black 20, Khaki 20', m: 'Black 35, Grey 35, Khaki 35' },
+  { label: 'Объём', s: '20 л', m: '35 л' },
+  { label: 'Размеры (Д × Ш × В)', s: '43 × 26 × 18 см', m: '50 × 35 × 20 см' },
+  { label: 'Вес', s: '200 г', m: '250 г' },
+  { label: 'Расцветки', s: 'Чёрный, коричневый', m: 'Чёрный, серый, коричневый' },
 ];

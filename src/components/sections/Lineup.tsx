@@ -8,7 +8,8 @@ const MODELS = [
     video: 'model-s-black-compress',
     label: 'Чёрная Vaku Poof Model S сжимается после нажатия кнопки насоса',
     text: 'Ручная кладь и небольшой чемодан.',
-    colors: 'Black 20 · Khaki 20',
+    specs: '20 л · 200 г · 43×26×18 см',
+    colors: 'Чёрный · Коричневый',
   },
   {
     id: 'model-m',
@@ -17,17 +18,12 @@ const MODELS = [
     video: 'model-m-in-suitcase',
     label: 'Сжатые сумки Vaku Poof Model M в чемодане',
     text: 'Для длинных поездок и большого чемодана.',
-    colors: 'Black 35 · Grey 35 · Khaki 35',
+    specs: '35 л · 250 г · 50×35×20 см',
+    colors: 'Чёрный · Серый · Коричневый',
   },
 ];
 
-/** Полоса фактов под карточками: «до −50%» и компактные данные обеих моделей. */
-const FACTS = [
-  { name: 'Model S', rows: [['Объём', '20 л'], ['Вес', '200 г'], ['Размеры', '43 × 26 × 18 см']] },
-  { name: 'Model M', rows: [['Объём', '35 л'], ['Вес', '250 г'], ['Размеры', '50 × 35 × 20 см']] },
-];
-
-/** «Два размера — одна технология»: обе модели в деле и компактная полоса фактов. */
+/** «Два размера — одна технология»: обе модели в деле и компактная габариты под каждым видео. */
 export function Lineup() {
   return (
     <section id="lineup" className="bg-paper py-32 md:py-48">
@@ -51,44 +47,11 @@ export function Lineup() {
               </div>
               <div className="mt-6">
                 <h3 className="text-2xl font-medium tracking-tight md:text-3xl">{m.name}</h3>
-                <p className="mt-1 text-ink/55">{m.text}</p>
+                <p className="mt-2 font-mono text-[13px] tracking-[0.04em] text-ink md:text-[15px]">{m.specs}</p>
+                <p className="mt-2 text-ink/55">{m.text}</p>
                 <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink/40">{m.colors}</p>
               </div>
             </article>
-          ))}
-        </div>
-
-        {/* Полоса фактов */}
-        <div
-          data-reveal
-          className="mt-24 grid gap-px overflow-hidden rounded-[28px] bg-ink/10 ring-1 ring-ink/10 md:mt-32 md:grid-cols-[1.05fr_1fr_1fr]"
-        >
-          <div className="flex flex-col justify-center bg-ink px-7 py-8 text-paper md:px-9 md:py-10">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper/50">До</p>
-            <p className="mt-1 flex items-baseline gap-3">
-              <span
-                data-count="50"
-                data-prefix="−"
-                data-suffix="%"
-                className="text-[clamp(3rem,5.4vw,4.8rem)] font-semibold leading-none tracking-[-0.05em] tabular-nums"
-              >
-                −50%
-              </span>
-              <span className="text-paper/60">объёма</span>
-            </p>
-          </div>
-          {FACTS.map((f) => (
-            <div key={f.name} className="bg-paper px-7 py-8 md:px-9 md:py-10">
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink/45">{f.name}</p>
-              <dl className="mt-4 space-y-2.5">
-                {f.rows.map(([k, v]) => (
-                  <div key={k} className="flex items-baseline justify-between gap-4">
-                    <dt className="text-ink/50">{k}</dt>
-                    <dd className="text-lg font-medium tracking-tight">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
           ))}
         </div>
 

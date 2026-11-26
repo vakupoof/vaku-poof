@@ -1,7 +1,7 @@
 import { Header } from '@/components/sections/Header';
 import { Hero } from '@/components/sections/Hero';
 import { Lineup } from '@/components/sections/Lineup';
-import { Explore } from '@/components/sections/Explore';
+import { ZipperNote } from '@/components/sections/ZipperNote';
 import { WaterTest } from '@/components/sections/WaterTest';
 import { Details } from '@/components/sections/Details';
 import { HowTo } from '@/components/sections/HowTo';
@@ -18,7 +18,7 @@ export default function Home() {
         <Hero />
         <Lineup />
         <HowTo />
-        <Explore />
+        <ZipperNote />
         <WaterTest />
         <Details />
         <Catalog />

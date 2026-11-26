@@ -26,18 +26,18 @@ export function WaterTest() {
           <p className="mt-5 max-w-[44ch] text-paper/60">
             Водонепроницаемый нейлон рипстоп и герметичная молния. Сумку можно облить — вещи внутри остаются сухими.
           </p>
-          <dl className="mt-10 grid grid-cols-3 gap-3">
+          <ul className="mt-10 grid gap-3 sm:grid-cols-3">
             {[
-              ['200 г', 'вес всей сумки'],
-              ['2×', 'больше вещей'],
-              ['20', 'циклов от заряда'],
+              ['Нейлон рипстоп', 'водонепроницаемый и водоотталкивающий'],
+              ['Герметичная молния', 'вода и пыль не проникают внутрь'],
+              ['Защищённый клапан', 'крышка закрывает насос и держит вакуум'],
             ].map(([v, l]) => (
-              <div key={l} className="rounded-2xl bg-white/[0.05] p-4 ring-1 ring-white/10">
-                <dd className="text-2xl font-semibold tracking-tight md:text-3xl">{v}</dd>
-                <dt className="mt-1 text-[12px] text-paper/50">{l}</dt>
-              </div>
+              <li key={v} className="rounded-2xl bg-white/[0.05] p-4 ring-1 ring-white/10">
+                <p className="text-lg font-semibold leading-tight tracking-tight">{v}</p>
+                <p className="mt-2 text-[12px] leading-snug text-paper/50">{l}</p>
+              </li>
             ))}
-          </dl>
+          </ul>
         </div>
       </div>
     </section>

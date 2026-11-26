@@ -1,6 +1,5 @@
 const NAV = [
   { href: '#how', label: 'Как работает' },
-  { href: '#explore', label: 'Устройство' },
   { href: '#catalog', label: 'Модели' },
   { href: '#specs', label: 'Характеристики' },
 ];

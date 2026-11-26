@@ -1,32 +1,33 @@
 import { compareSpecs } from '@/data/products';
+import { formatPrice } from '@/config/pricing';
 import { Picture } from '@/components/ui/Picture';
 
 const MODELS = [
   {
     name: 'Model S',
     volume: '20 л',
-    colors: 'Black 20 · Khaki 20',
+    colors: 'Чёрный · Коричневый',
     photo: {
       base: 'images/model-s/explore/model-s-black-explore',
       widths: [800, 1360] as [number, number],
       ratio: [4, 5] as [number, number],
-      alt: 'Vaku Poof Model S, Black 20',
+      alt: 'Vaku Poof Model S, Чёрная',
     },
   },
   {
     name: 'Model M',
     volume: '35 л',
-    colors: 'Black 35 · Grey 35 · Khaki 35',
+    colors: 'Чёрный · Серый · Коричневый',
     photo: {
       base: 'images/model-m/khaki/model-m-khaki-01',
       widths: [800, 1120] as [number, number],
       ratio: [4, 5] as [number, number],
-      alt: 'Vaku Poof Model M, Khaki 35',
+      alt: 'Vaku Poof Model M, коричневая',
     },
   },
 ];
 
-/** Сравнение Model S и Model M в две колонки; различающиеся параметры выделены акцентом. */
+/** Сравнение Model S и Model M: только отличающиеся параметры, спокойный единый стиль. */
 export function Specs() {
   return (
     <section id="specs" className="bg-paper py-32 md:py-44">
@@ -65,31 +66,20 @@ export function Specs() {
 
           {/* Таблица сравнения */}
           <dl data-reveal className="mt-12 divide-y divide-ink/10 border-y border-ink/10 md:mt-16">
-            {compareSpecs.map((row) => (
+            {[...compareSpecs.slice(0, 3), { label: 'Цена', s: formatPrice('model-s'), m: formatPrice('model-m') }, ...compareSpecs.slice(3)].map((row) => (
               <div
                 key={row.label}
                 className="grid grid-cols-2 gap-x-4 gap-y-2 py-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)_minmax(0,1.3fr)] md:gap-x-8"
               >
                 <dt className="col-span-2 text-[13px] text-ink/50 md:col-span-1 md:text-[15px]">{row.label}</dt>
                 {[row.s, row.m].map((v, i) => (
-                  <dd
-                    key={i}
-                    className={
-                      row.differs
-                        ? 'text-[clamp(1.15rem,2vw,1.6rem)] font-semibold tracking-tight'
-                        : 'text-[15px] font-medium leading-snug md:text-base'
-                    }
-                  >
-                    {row.differs ? <span className="rounded-lg bg-lime px-2.5 py-0.5">{v}</span> : v}
+                  <dd key={i} className="text-[15px] font-medium leading-snug md:text-lg">
+                    {v}
                   </dd>
                 ))}
               </div>
             ))}
           </dl>
-          <p className="mt-5 flex items-center gap-2 text-[13px] text-ink/45">
-            <span aria-hidden className="inline-block h-3 w-3 rounded bg-lime" />
-            Выделены параметры, которыми модели отличаются
-          </p>
         </div>
       </div>
     </section>
