@@ -11,7 +11,7 @@ const FACTS = [
 /** Только встроенный электронасос: кнопка, зарядка, индикатор, аккумулятор, ресурс. */
 export function Details() {
   return (
-    <section id="details" className="bg-ink py-24 text-paper md:py-36">
+    <section id="pump" className="bg-ink py-24 text-paper md:py-36">
       <div className="mx-auto grid max-w-[1400px] items-center gap-12 px-5 md:px-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-20">
         <div data-clip className="relative aspect-[3/2] overflow-hidden rounded-[28px] bg-white/[0.04] ring-1 ring-white/10">
           <div data-clip-inner className="absolute inset-0">

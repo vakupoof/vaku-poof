@@ -2,6 +2,7 @@ import { Header } from '@/components/sections/Header';
 import { Hero } from '@/components/sections/Hero';
 import { ZipperNote } from '@/components/sections/ZipperNote';
 import { WaterTest } from '@/components/sections/WaterTest';
+import { DetailsHeading } from '@/components/sections/DetailsHeading';
 import { Details } from '@/components/sections/Details';
 import { HowTo } from '@/components/sections/HowTo';
 import { Catalog } from '@/components/sections/Catalog';
@@ -18,6 +19,7 @@ export default function Home() {
         <HowTo />
         <Specs />
         <Catalog />
+        <DetailsHeading />
         <Details />
         <WaterTest />
         <ZipperNote />
