@@ -1,23 +1,38 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { LoopVideo } from '@/components/ui/LoopVideo';
 
 /**
- * Hero: понятный заголовок на 3 строки + один визуальный хук — зацикленное видео
- * сжатия Model M (нажатие на насос → сумка сжимается) и значок «−50% объёма».
+ * Hero: понятный заголовок на 3 строки + один визуальный хук — зацикленное мини-обзор
+ * Model M (падение надутой сумки → укладка вещей ×2,4 → нажатие на насос → сжатие) и значок «−50% объёма».
  * Всё остальное — ниже по странице. При prefers-reduced-motion — сразу конечное
  * состояние, видео без автозапуска.
  */
+/** Окно сжатия в ролике (с): нажатие на насос ≈4,8 с, сумка сжата ≈8,4 с. */
+const COMPRESS_FROM = 4.8;
+const COMPRESS_TO = 8.4;
+
 export function Hero() {
   const root = useRef<HTMLElement>(null);
+  const reducedRef = useRef(false);
+
+  // Счётчик «−50%» идёт вместе с реальным сжатием сумки в видео и обнуляется на каждом цикле.
+  const syncCounter = useCallback((t: number) => {
+    const el = root.current?.querySelector<HTMLElement>('[data-hero-count]');
+    if (!el || reducedRef.current) return;
+    const k = Math.min(1, Math.max(0, (t - COMPRESS_FROM) / (COMPRESS_TO - COMPRESS_FROM)));
+    const eased = 1 - Math.pow(1 - k, 2);
+    el.textContent = `−${Math.round(eased * 50)}%`;
+  }, []);
 
   useEffect(() => {
     const el = root.current;
     if (!el) return;
     const counter = el.querySelector<HTMLElement>('[data-hero-count]');
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      reducedRef.current = true;
       if (counter) counter.textContent = '−50%';
       return;
     }
@@ -34,22 +49,7 @@ export function Hero() {
         )
         .from('[data-hero-badge]', { y: 24, opacity: 0, duration: 0.9 }, 0.9);
 
-      if (counter) {
-        const s = { v: 0 };
-        counter.textContent = '−0%';
-        tl.to(
-          s,
-          {
-            v: 50,
-            duration: 2,
-            ease: 'power2.out',
-            onUpdate: () => {
-              counter.textContent = `−${Math.round(s.v)}%`;
-            },
-          },
-          1.0,
-        );
-      }
+      if (counter) counter.textContent = '−0%';
     }, el);
     return () => ctx.revert();
   }, []);
@@ -93,6 +93,7 @@ export function Hero() {
             label="Сумка Vaku Poof Model M сжимается после нажатия кнопки встроенного насоса"
             className="absolute inset-0 h-full w-full object-cover"
             priority
+            onTime={syncCounter}
           />
           <div
             data-hero-badge

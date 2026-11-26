@@ -13,12 +13,15 @@ export function LoopVideo({
   label,
   className,
   priority,
+  onTime,
 }: {
   name: string;
   label: string;
   className?: string;
   /** Первый экран: грузить сразу, не ждать появления в зоне видимости. */
   priority?: boolean;
+  /** Вызывается каждый кадр во время воспроизведения (для синхронизации счётчиков). */
+  onTime?: (t: number) => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [load, setLoad] = useState(!!priority);
@@ -56,6 +59,26 @@ export function LoopVideo({
     if (reduced) v.pause();
     else if (load) v.play().catch(() => {});
   }, [load, reduced]);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || !onTime) return;
+    let raf = 0;
+    const tick = () => {
+      onTime(v.currentTime);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    // запасной путь: события видео (rAF не идёт на скрытых вкладках)
+    const sync = () => onTime(v.currentTime);
+    v.addEventListener('timeupdate', sync);
+    v.addEventListener('seeked', sync);
+    return () => {
+      cancelAnimationFrame(raf);
+      v.removeEventListener('timeupdate', sync);
+      v.removeEventListener('seeked', sync);
+    };
+  }, [onTime]);
 
   return (
     <video

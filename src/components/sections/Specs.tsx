@@ -1,28 +1,20 @@
 import { compareSpecs } from '@/data/products';
-import { Picture } from '@/components/ui/Picture';
+import { asset } from '@/lib/asset';
 
 const MODELS = [
   {
     name: 'Model S',
     volume: '20 л',
     colors: 'Чёрный · Коричневый',
-    photo: {
-      base: 'images/model-s/explore/model-s-black-explore',
-      widths: [800, 1360] as [number, number],
-      ratio: [4, 5] as [number, number],
-      alt: 'Vaku Poof Model S, Чёрная',
-    },
+    img: 'images/cutout/model-s-black-front',
+    alt: 'Vaku Poof Model S, чёрная, вид спереди',
   },
   {
     name: 'Model M',
     volume: '35 л',
     colors: 'Чёрный · Серый · Коричневый',
-    photo: {
-      base: 'images/model-m/khaki/model-m-khaki-01',
-      widths: [800, 1120] as [number, number],
-      ratio: [4, 5] as [number, number],
-      alt: 'Vaku Poof Model M, коричневая',
-    },
+    img: 'images/cutout/model-m-khaki-front',
+    alt: 'Vaku Poof Model M, коричневая, вид спереди',
   },
 ];
 
@@ -44,15 +36,17 @@ export function Specs() {
             <div className="hidden md:block" aria-hidden />
             {MODELS.map((m) => (
               <div key={m.name} data-reveal>
-                <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-white shadow-[0_30px_70px_-40px_rgba(14,14,15,0.4)]">
-                  <Picture
-                    base={m.photo.base}
-                    widths={m.photo.widths}
-                    ratio={m.photo.ratio}
-                    alt={m.photo.alt}
+                {/* вырезанная сумка на фоне сайта; мягкая тень вместо белой подложки */}
+                <div className="relative flex aspect-[4/5] items-end justify-center">
+                  <div aria-hidden className="absolute bottom-[3%] left-[12%] right-[12%] h-[6%] rounded-[50%] bg-ink/20 blur-xl" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={asset(`${m.img}-1000.webp`)}
+                    srcSet={`${asset(`${m.img}-600.webp`)} 600w, ${asset(`${m.img}-1000.webp`)} 1000w`}
                     sizes="(min-width: 768px) 30vw, 46vw"
-                    fill
-                    imgClassName="scale-[1.06]"
+                    alt={m.alt}
+                    loading="lazy"
+                    className="relative max-h-[94%] w-auto max-w-[92%] object-contain"
                   />
                 </div>
                 <h3 className="mt-5 text-xl font-medium tracking-tight md:text-2xl">
