@@ -1,4 +1,4 @@
-import { compareSpecs } from '@/data/products';
+import { compareSpecs, suitcaseFit, SUITCASE_SIZES } from '@/data/products';
 import { asset } from '@/lib/asset';
 
 const MODELS = [
@@ -22,6 +22,53 @@ const MODELS = [
     shadowCls: 'left-[12%] right-[12%]',
   },
 ];
+
+/** Мини-иконка чемодана; высота растёт от S к XL. */
+function SuitcaseIcon({ level, muted }: { level: number; muted?: boolean }) {
+  const h = ['h-6', 'h-7', 'h-8', 'h-9'][level];
+  return (
+    <svg
+      viewBox="0 0 20 26"
+      className={`${h} w-auto ${muted ? 'text-ink/25' : 'text-ink'}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M7 5V3.500A1.500 1.500 0 0 1 8.500 2h3A1.500 1.500 0 0 1 13 3.500V5" />
+      <rect x="2.500" y="5" width="15" height="17" rx="3" strokeDasharray={muted ? '2 2.500' : undefined} />
+      <path d="M7.500 9v9M12.500 9v9" opacity={muted ? 0.5 : 1} />
+      <path d="M6 22.500v1.200M14 22.500v1.200" />
+    </svg>
+  );
+}
+
+function SuitcaseRow({ values, model }: { values: (string | null)[]; model: string }) {
+  return (
+    <dd className="grid grid-cols-2 gap-1.5 md:gap-2 xl:grid-cols-4">
+      {SUITCASE_SIZES.map((size, i) => {
+        const v = values[i];
+        return (
+          <div
+            key={size}
+            title={`Чемодан ${size}: ${v ?? 'не влезет'} (${model})`}
+            className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 text-center ${v ? 'border-ink/12 bg-white/60' : 'border-dashed border-ink/12'}`}
+          >
+            <span className="flex h-9 items-end justify-center">
+              <SuitcaseIcon level={i} muted={!v} />
+            </span>
+            <span className="min-w-0 leading-tight">
+              <span className={`block font-mono text-[11px] ${v ? 'text-ink/50' : 'text-ink/30'}`}>{size}</span>
+              <span className={`block whitespace-nowrap text-[13px] font-medium ${v ? '' : 'text-ink/35'}`}>{v ?? 'не влезет'}</span>
+            </span>
+          </div>
+        );
+      })}
+    </dd>
+  );
+}
 
 /** Сравнение Model S и Model M: только отличающиеся параметры, спокойный единый стиль. */
 export function Specs() {
@@ -77,6 +124,11 @@ export function Specs() {
                 ))}
               </div>
             ))}
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2 py-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)_minmax(0,1.3fr)] md:gap-x-8">
+              <dt className="col-span-2 text-[13px] text-ink/50 md:col-span-1 md:text-[15px]">{suitcaseFit.label}</dt>
+              <SuitcaseRow values={suitcaseFit.s} model="Model S" />
+              <SuitcaseRow values={suitcaseFit.m} model="Model M" />
+            </div>
           </dl>
         </div>
       </div>
