@@ -107,16 +107,21 @@ export interface CompareRow {
 
 export const compareSpecs: CompareRow[] = [
   { label: 'Объём', s: '16 л', m: '25 л' },
-  { label: 'Размеры (Д × Ш × В)', s: '43 × 25 × 15 см', m: '43 × 28 × 21 см' },
+  { label: 'Размеры (Д × Ш × В)', s: '43 × 25 × 15 см', m: '46 × 28 × 21 см' },
   { label: 'Вес', s: '200 г', m: '250 г' },
   { label: 'Расцветки', s: 'Чёрный, коричневый', m: 'Чёрный, серый, коричневый' },
 ];
 
 /**
- * Сколько сумок влезает в чемодан размера S / M / L / XL после сжатия (рекомендации владельца).
+ * Сколько сумок влезает в чемодан размера S / M / L / XL после сжатия (рекомендации владельца). Размеры чемоданов — Д×Ш×В, см.
  * null — не влезет. Порядок: S, M, L, XL.
  */
-export const SUITCASE_SIZES = ['S', 'M', 'L', 'XL'] as const;
+export const SUITCASES = [
+  { size: 'S', dims: '55×40×20' },
+  { size: 'M', dims: '65×45×26' },
+  { size: 'L', dims: '75×50×30' },
+  { size: 'XL', dims: '80×55×32' },
+] as const;
 export const suitcaseFit: { label: string; s: (string | null)[]; m: (string | null)[] } = {
   label: 'Для какого чемодана',
   s: ['1–2 шт.', '2–3 шт.', '3–4 шт.', '4–5 шт.'],

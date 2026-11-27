@@ -1,4 +1,4 @@
-import { compareSpecs, suitcaseFit, SUITCASE_SIZES } from '@/data/products';
+import { compareSpecs, suitcaseFit, SUITCASES } from '@/data/products';
 import { asset } from '@/lib/asset';
 
 const MODELS = [
@@ -48,12 +48,12 @@ function SuitcaseIcon({ level, muted }: { level: number; muted?: boolean }) {
 function SuitcaseRow({ values, model }: { values: (string | null)[]; model: string }) {
   return (
     <dd className="grid grid-cols-2 gap-1.5 md:gap-2 xl:grid-cols-4">
-      {SUITCASE_SIZES.map((size, i) => {
+      {SUITCASES.map(({ size, dims }, i) => {
         const v = values[i];
         return (
           <div
             key={size}
-            title={`Чемодан ${size}: ${v ?? 'не влезет'} (${model})`}
+            title={`Чемодан ${size} (${dims} см): ${v ?? 'не влезет'} (${model})`}
             className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 text-center ${v ? 'border-ink/12 bg-white/60' : 'border-dashed border-ink/12'}`}
           >
             <span className="flex h-9 items-end justify-center">
@@ -61,6 +61,7 @@ function SuitcaseRow({ values, model }: { values: (string | null)[]; model: stri
             </span>
             <span className="min-w-0 leading-tight">
               <span className={`block font-mono text-[11px] ${v ? 'text-ink/50' : 'text-ink/30'}`}>{size}</span>
+              <span className="block whitespace-nowrap font-mono text-[9.5px] text-ink/35">{dims}</span>
               <span className={`block whitespace-nowrap text-[13px] font-medium ${v ? '' : 'text-ink/35'}`}>{v ?? 'не влезет'}</span>
             </span>
           </div>
@@ -125,7 +126,9 @@ export function Specs() {
               </div>
             ))}
             <div className="grid grid-cols-2 gap-x-4 gap-y-2 py-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)_minmax(0,1.3fr)] md:gap-x-8">
-              <dt className="col-span-2 text-[13px] text-ink/50 md:col-span-1 md:text-[15px]">{suitcaseFit.label}</dt>
+              <dt className="col-span-2 text-[13px] text-ink/50 md:col-span-1 md:text-[15px]">{suitcaseFit.label}
+                <span className="mt-1 block text-[11px] text-ink/35 md:text-[12px]">размеры чемоданов, см (Д×Ш×В)</span>
+              </dt>
               <SuitcaseRow values={suitcaseFit.s} model="Model S" />
               <SuitcaseRow values={suitcaseFit.m} model="Model M" />
             </div>
