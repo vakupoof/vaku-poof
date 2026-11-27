@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { asset } from '@/lib/asset';
 import { useCart, setCartOpen, changeQty, removeFromCart, rub, CartLine } from '@/lib/cart';
-import { SHOP, DELIVERY, DeliveryId, MAX_URL, whatsappUrl, telegramUrl } from '@/config/shop';
+import { SHOP, DELIVERY, DeliveryId, MAX_URL, TELEGRAM_URL, whatsappUrl } from '@/config/shop';
 
 function DeliveryIcon({ id }: { id: DeliveryId }) {
   if (id === 'cdek')
@@ -21,11 +21,17 @@ function DeliveryIcon({ id }: { id: DeliveryId }) {
         <path d="M22.4 31h3.2V9h-4.1c-4 0-6.1 2-6.1 5.1 0 2.4 1.1 3.8 3.3 5.3l-4 11.6h3.4l3.6-10.6-1.2-.8c-1.6-1.1-2.3-1.9-2.3-3.6 0-1.8 1.1-2.8 2.9-2.8h1.3V31Z" fill="#fff" />
       </svg>
     );
+  if (id === 'wb')
+    return (
+      <svg viewBox="0 0 40 40" className="h-9 w-9 shrink-0" aria-hidden>
+        <rect width="40" height="40" rx="10" fill="#cb11ab" />
+        <path d="M8 14l4.500 13 4-9.500L21 27l4.500-13" fill="none" stroke="#fff" strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" transform="translate(2.500 0)" />
+      </svg>
+    );
   return (
     <svg viewBox="0 0 40 40" className="h-9 w-9 shrink-0" aria-hidden>
-      <rect width="40" height="40" rx="10" fill="#1c5fb5" />
-      <rect x="9" y="12" width="22" height="16" rx="2.5" fill="none" stroke="#fff" strokeWidth="2.4" />
-      <path d="m10 14 10 8 10-8" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinejoin="round" />
+      <rect width="40" height="40" rx="10" fill="#005bff" />
+      <circle cx="20" cy="20" r="8.500" fill="none" stroke="#fff" strokeWidth="3.200" />
     </svg>
   );
 }
@@ -57,7 +63,8 @@ function buildOrderText(p: {
     `Область / край / республика: ${p.region}`,
     `Город / населённый пункт: ${p.city}`,
     `Адрес ПВЗ или улица и дом: ${p.address}`,
-    `Доставка: ${p.delivery} (оплачивается покупателем отдельно)`,
+    `Доставка: ${p.delivery}`,
+    `Отправка из ${SHOP.shipFrom}: стоимость и срок доставки рассчитаем до оплаты`,
   );
   return out.join('\n');
 }
@@ -179,14 +186,17 @@ export function CartDrawer() {
                 <a href={MAX_URL} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center rounded-full bg-ink py-4 text-[15px] font-medium text-paper transition-transform hover:scale-[1.02]">
                   Отправить в MAX
                 </a>
-                <p className="mt-2 text-center text-[12px] text-ink/55">Откройте чат и вставьте скопированный заказ (Ctrl+V / «Вставить»)</p>
+                <p className="mt-2 text-center text-[12px] text-ink/55">Нажмите «Начать» в боте и вставьте скопированный заказ</p>
               </div>
               <a href={whatsappUrl(order.text)} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center rounded-full border border-ink/25 py-3.5 text-[15px] transition-colors hover:bg-ink hover:text-paper">
                 Отправить в WhatsApp
               </a>
-              <a href={telegramUrl(order.text)} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center rounded-full border border-ink/25 py-3.5 text-[15px] transition-colors hover:bg-ink hover:text-paper">
-                Отправить в Telegram
-              </a>
+              <div>
+                <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center rounded-full border border-ink/25 py-3.5 text-[15px] transition-colors hover:bg-ink hover:text-paper">
+                  Отправить в Telegram
+                </a>
+                <p className="mt-2 text-center text-[12px] text-ink/55">Нажмите «Запустить» в боте и вставьте скопированный заказ</p>
+              </div>
             </div>
             <button type="button" onClick={recopy} className="mt-5 text-center text-[14px] text-ink/60 underline underline-offset-4 hover:text-ink">
               {recopied ? 'Скопировано ✓' : 'Скопировать текст заказа ещё раз'}
@@ -304,7 +314,7 @@ export function CartDrawer() {
                 Оплата за товар — по СБП или картой (пришлём официальную ссылку от ИП после подтверждения).
               </p>
               <p className="mt-1.5 text-[12px] leading-snug text-ink/55">
-                Доставка оплачивается покупателем отдельно (ориентир по РФ — {SHOP.deliveryHint} при получении в ПВЗ или по тарифу службы).
+                Отправка из {SHOP.shipFrom}. Перед оплатой мы предварительно рассчитаем стоимость и срок доставки до вашего ПВЗ и пришлём в чат вместе со ссылкой на оплату.
               </p>
               <button type="submit" className="mt-4 w-full rounded-full bg-ink py-4 text-[15px] font-medium text-paper transition-transform hover:scale-[1.02]">
                 Оформить заказ

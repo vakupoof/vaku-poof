@@ -7,6 +7,7 @@ import { Details } from '@/components/sections/Details';
 import { HowTo } from '@/components/sections/HowTo';
 import { Catalog } from '@/components/sections/Catalog';
 import { Specs } from '@/components/sections/Specs';
+import { Delivery } from '@/components/sections/Delivery';
 import { Contacts } from '@/components/sections/Contacts';
 import { Footer } from '@/components/sections/Footer';
 import { CartDrawer } from '@/components/cart/CartDrawer';
@@ -24,6 +25,7 @@ export default function Home() {
         <Details />
         <WaterTest />
         <ZipperNote />
+        <Delivery />
         <Contacts />
       </main>
       <Footer />

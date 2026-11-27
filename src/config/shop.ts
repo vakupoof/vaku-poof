@@ -2,20 +2,22 @@
 export const SHOP = {
   /** Телефон владельца в международном формате (только цифры). */
   phoneDigits: '79833202220',
-  telegramUser: 'Tosssik',
   discountFromQty: 2,
   discountPercent: 5,
-  deliveryHint: '250–450 ₽',
+  shipFrom: 'Новосибирска',
 } as const;
 
-export const MAX_URL = `https://max.ru/+${SHOP.phoneDigits}`;
-export const whatsappUrl = (text: string) => `https://wa.me/${SHOP.phoneDigits}?text=${encodeURIComponent(text)}`;
-export const telegramUrl = (text: string) => `https://t.me/${SHOP.telegramUser}?text=${encodeURIComponent(text)}`;
+/** MAX и Telegram — боты: текст заказа клиент вставляет из буфера обмена. WhatsApp — прямой чат, текст идёт в ?text=. */
+export const MAX_URL = 'https://max.ru/id540128009310_bot';
+export const TELEGRAM_URL = 'https://t.me/vakupoof_bot';
+export const WHATSAPP_URL = `https://wa.me/${SHOP.phoneDigits}`;
+export const whatsappUrl = (text: string) => `${WHATSAPP_URL}?text=${encodeURIComponent(text)}`;
 
 export const DELIVERY = [
   { id: 'cdek', name: 'СДЭК' },
   { id: 'yandex', name: 'Яндекс Доставка' },
-  { id: 'post', name: 'Почта России' },
+  { id: 'wb', name: 'ПВЗ Wildberries (посылка)' },
+  { id: 'ozon', name: 'ПВЗ Ozon (посылка)' },
 ] as const;
 
 export type DeliveryId = (typeof DELIVERY)[number]['id'];

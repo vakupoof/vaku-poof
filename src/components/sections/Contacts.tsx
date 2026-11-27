@@ -1,4 +1,4 @@
-import { SHOP, MAX_URL } from '@/config/shop';
+import { MAX_URL, TELEGRAM_URL, WHATSAPP_URL } from '@/config/shop';
 
 const EMAIL = 'catcat.1990@mail.ru';
 const PHONES = [
@@ -63,8 +63,8 @@ function Icon({ id }: { id: IconId }) {
 
 const SOCIALS: { id: IconId; name: string; href: string }[] = [
   { id: 'max', name: 'MAX', href: MAX_URL },
-  { id: 'whatsapp', name: 'WhatsApp', href: `https://wa.me/${SHOP.phoneDigits}` },
-  { id: 'telegram', name: 'Telegram', href: `https://t.me/${SHOP.telegramUser}` },
+  { id: 'whatsapp', name: 'WhatsApp', href: WHATSAPP_URL },
+  { id: 'telegram', name: 'Telegram', href: TELEGRAM_URL },
   { id: 'instagram', name: '@vaku_poof', href: 'https://instagram.com/vaku_poof' },
 ];
 

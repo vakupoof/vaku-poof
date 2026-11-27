@@ -6,6 +6,7 @@ const NAV = [
   { href: '#specs', label: 'Модели' },
   { href: '#catalog', label: 'Цены' },
   { href: '#details', label: 'Детали' },
+  { href: '#delivery', label: 'Доставка' },
   { href: '#contacts', label: 'Контакты' },
 ];
 
