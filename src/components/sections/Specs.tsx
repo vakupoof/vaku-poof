@@ -8,6 +8,9 @@ const MODELS = [
     colors: 'Чёрный · Коричневый',
     img: 'images/cutout/model-s-black-front',
     alt: 'Vaku Poof Model S, чёрная, вид спереди',
+    // Model S (43 см) визуально ≈18% меньше Model M (50 см): высота 77% против 94% кадра
+    imgCls: 'max-h-[77%] max-w-[76%]',
+    shadowCls: 'left-[20%] right-[20%]',
   },
   {
     name: 'Model M',
@@ -15,6 +18,8 @@ const MODELS = [
     colors: 'Чёрный · Серый · Коричневый',
     img: 'images/cutout/model-m-khaki-front',
     alt: 'Vaku Poof Model M, коричневая, вид спереди',
+    imgCls: 'max-h-[94%] max-w-[92%]',
+    shadowCls: 'left-[12%] right-[12%]',
   },
 ];
 
@@ -38,7 +43,7 @@ export function Specs() {
               <div key={m.name} data-reveal>
                 {/* вырезанная сумка на фоне сайта; мягкая тень вместо белой подложки */}
                 <div className="relative flex aspect-[4/5] items-end justify-center">
-                  <div aria-hidden className="absolute bottom-[3%] left-[12%] right-[12%] h-[6%] rounded-[50%] bg-ink/20 blur-xl" />
+                  <div aria-hidden className={`absolute bottom-[3%] ${m.shadowCls} h-[6%] rounded-[50%] bg-ink/20 blur-xl`} />
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={asset(`${m.img}-1000.webp`)}
@@ -46,7 +51,7 @@ export function Specs() {
                     sizes="(min-width: 768px) 30vw, 46vw"
                     alt={m.alt}
                     loading="lazy"
-                    className="relative max-h-[94%] w-auto max-w-[92%] object-contain"
+                    className={`relative w-auto object-contain ${m.imgCls}`}
                   />
                 </div>
                 <h3 className="mt-5 text-xl font-medium tracking-tight md:text-2xl">

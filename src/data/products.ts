@@ -48,7 +48,7 @@ export const products: Product[] = [
     status: 'available',
     tagline: 'Ручная кладь и чемодан. Встроенный насос USB-C.',
     // фото Model S — горизонтальные 3:2, в карточке кадрируются по центру
-    media: { widths: [800, 1600], ratio: [3, 2], imgClass: 'object-center scale-[1.08]' },
+    media: { widths: [800, 1600], ratio: [3, 2], imgClass: 'origin-bottom object-center scale-[0.9]' },
     colors: [
       {
         id: 'black',

@@ -108,15 +108,17 @@ function ProductCard({ product: p }: { product: Product }) {
         {p.volumeL && <span className="absolute right-4 top-4 font-mono text-[12px] text-ink/50">{p.volumeL} л</span>}
       </div>
 
-      <div className="mt-5 flex items-start justify-between gap-4">
-        <div>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0">
           <h3 className="text-xl font-medium tracking-tight">
             {p.name} · {p.volumeL} л
             <span className="text-ink/45"> · {color.name}</span>
           </h3>
           <p className="mt-1 max-w-[30ch] text-[14px] text-ink/55">{p.tagline}</p>
         </div>
-        <p className="whitespace-nowrap text-[15px] font-medium">{formatPrice(p.id)}</p>
+        <p className="whitespace-nowrap rounded-full bg-lime px-4 py-1.5 text-3xl font-bold leading-none tracking-tight text-ink tabular-nums">
+          {formatPrice(p.id)}
+        </p>
       </div>
 
       <div role="radiogroup" aria-label={`Цвет ${p.name}`} className="mt-4 flex gap-2">
