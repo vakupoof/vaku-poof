@@ -7,8 +7,11 @@ export const SHOP = {
   shipFrom: 'Новосибирска',
 } as const;
 
-/** MAX и Telegram — боты: текст заказа клиент вставляет из буфера обмена. WhatsApp — прямой чат, текст идёт в ?text=. */
-export const MAX_URL = 'https://max.ru/id540128009310_bot';
+/**
+ * MAX — личный профиль владельца (временно вместо бота `https://max.ru/id540128009310_bot`, который можно вернуть).
+ * Telegram — бот. Текст заказа клиент вставляет из буфера обмена. WhatsApp — прямой чат, текст идёт в ?text=.
+ */
+export const MAX_URL = 'https://max.ru/u/f9LHodD0cOIp-9KlX66qovbflg-oaYD0k1D7gqk4rUKlT_WsiIsAqYrt4mU';
 export const TELEGRAM_URL = 'https://t.me/vakupoof_bot';
 export const WHATSAPP_URL = `https://wa.me/${SHOP.phoneDigits}`;
 export const whatsappUrl = (text: string) => `${WHATSAPP_URL}?text=${encodeURIComponent(text)}`;

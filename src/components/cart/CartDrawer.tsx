@@ -180,7 +180,7 @@ export function CartDrawer() {
                   <MaxLogo className="mr-2.5 h-7 w-7" />
                   Отправить в MAX
                 </a>
-                <p className="mt-2 text-center text-[12px] text-ink/55">Нажмите «Начать» в боте и вставьте скопированный заказ</p>
+                <p className="mt-2 text-center text-[12px] text-ink/55">Вставьте скопированный заказ в чат</p>
               </div>
               <a href={whatsappUrl(order.text)} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center rounded-full border border-ink/25 py-3.5 text-[15px] transition-colors hover:bg-ink hover:text-paper">
                 Отправить в WhatsApp
