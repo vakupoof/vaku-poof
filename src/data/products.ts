@@ -77,7 +77,7 @@ export const products: Product[] = [
   {
     id: 'model-m',
     name: 'Model M',
-    volumeL: 25,
+    volumeL: 27,
     status: 'available',
     tagline: 'Больше объёма для длинных поездок и большого чемодана.',
     // фото Model M — готовые портреты 4:5 (бирка поставщика с фото удалена)
@@ -106,7 +106,7 @@ export interface CompareRow {
 }
 
 export const compareSpecs: CompareRow[] = [
-  { label: 'Объём', s: '16 л', m: '25 л' },
+  { label: 'Объём', s: '16 л', m: '27 л' },
   { label: 'Размеры (Д × Ш × В)', s: '43 × 25 × 15 см', m: '46 × 28 × 21 см' },
   { label: 'Вес', s: '200 г', m: '250 г' },
   { label: 'Расцветки', s: 'Чёрный, коричневый', m: 'Чёрный, серый, коричневый' },
