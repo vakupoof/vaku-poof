@@ -92,6 +92,16 @@ export function Details() {
               </div>
             ))}
           </dl>
+
+          <p className="mt-5 flex items-start gap-3 rounded-2xl bg-white/[0.05] p-4 text-[13px] leading-snug text-paper/65 ring-1 ring-white/10 md:mt-6 md:text-[14px]">
+            <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 shrink-0 text-lime" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M10.500 13.500 3 11l1-1.500 8 1L17 5.500a1.800 1.800 0 0 1 2.500 2.500l-5 5 1 8L14 22l-2.500-7.500Z" />
+            </svg>
+            <span>
+              <b className="font-medium text-paper">Аккумулятор 3,7 Вт·ч проходит в ручную кладь любой авиакомпании (лимит до 100 Вт·ч).</b>{' '}
+              При сдаче в багаж ориентируйтесь на правила вашего перевозчика.
+            </span>
+          </p>
         </div>
       </div>
     </section>
