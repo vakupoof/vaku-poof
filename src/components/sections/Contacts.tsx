@@ -1,4 +1,5 @@
 import { MAX_URL, TELEGRAM_URL, WHATSAPP_URL } from '@/config/shop';
+import { MaxLogo } from '@/components/ui/MaxLogo';
 
 const EMAIL = 'catcat.1990@mail.ru';
 const PHONES = [
@@ -10,24 +11,7 @@ type IconId = 'max' | 'whatsapp' | 'telegram' | 'instagram';
 
 function Icon({ id }: { id: IconId }) {
   const common = { viewBox: '0 0 40 40', className: 'h-9 w-9 shrink-0', 'aria-hidden': true } as const;
-  if (id === 'max')
-    return (
-      <svg {...common}>
-        <defs>
-          <linearGradient id="max-grad" x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#2fb7ff" />
-            <stop offset="0.55" stopColor="#4a5cf2" />
-            <stop offset="1" stopColor="#9a3df0" />
-          </linearGradient>
-        </defs>
-        <rect width="40" height="40" rx="11" fill="url(#max-grad)" />
-        {/* белое облачко диалога с хвостиком-вырезом внизу слева */}
-        <path d="M20 8.5c-6.3 0-11 4.5-11 10.4 0 3 1.1 5.6 3.2 7.5.1 1.2-.4 2.6-1.6 3.8-.3.3-.1.8.3.8 2.4 0 4.2-.7 5.4-1.6 1.2.4 2.4.5 3.7.5 6.3 0 11-4.5 11-10.5S26.300 8.500 20 8.500Z" fill="#fff" />
-        <circle cx="15.200" cy="19.200" r="1.900" fill="#4a5cf2" />
-        <circle cx="20" cy="19.200" r="1.900" fill="#6a4cf2" />
-        <circle cx="24.800" cy="19.200" r="1.900" fill="#8a45f0" />
-      </svg>
-    );
+  if (id === 'max') return <MaxLogo className="h-9 w-9" />;
   if (id === 'whatsapp')
     return (
       <svg {...common}>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { asset } from '@/lib/asset';
 import { useCart, setCartOpen, changeQty, removeFromCart, rub, CartLine } from '@/lib/cart';
+import { MaxLogo } from '@/components/ui/MaxLogo';
 import { SHOP, DELIVERY, DeliveryId, MAX_URL, TELEGRAM_URL, whatsappUrl } from '@/config/shop';
 
 function DeliveryIcon({ id }: { id: DeliveryId }) {
@@ -176,6 +177,7 @@ export function CartDrawer() {
             <div className="mt-5 flex flex-col gap-3">
               <div>
                 <a href={MAX_URL} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center rounded-full bg-ink py-4 text-[15px] font-medium text-paper transition-transform hover:scale-[1.02]">
+                  <MaxLogo className="mr-2.5 h-7 w-7" />
                   Отправить в MAX
                 </a>
                 <p className="mt-2 text-center text-[12px] text-ink/55">Нажмите «Начать» в боте и вставьте скопированный заказ</p>
