@@ -44,7 +44,7 @@ export const products: Product[] = [
   {
     id: 'model-s',
     name: 'Model S',
-    volumeL: 20,
+    volumeL: 16,
     status: 'available',
     tagline: 'Ручная кладь и чемодан. Встроенный насос USB-C.',
     // фото Model S — горизонтальные 3:2, в карточке кадрируются по центру
@@ -77,7 +77,7 @@ export const products: Product[] = [
   {
     id: 'model-m',
     name: 'Model M',
-    volumeL: 35,
+    volumeL: 25,
     status: 'available',
     tagline: 'Больше объёма для длинных поездок и большого чемодана.',
     // фото Model M — готовые портреты 4:5 (бирка поставщика с фото удалена)
@@ -106,19 +106,19 @@ export interface CompareRow {
 }
 
 export const compareSpecs: CompareRow[] = [
-  { label: 'Объём', s: '20 л', m: '35 л' },
-  { label: 'Размеры (Д × Ш × В)', s: '43 × 26 × 18 см', m: '50 × 35 × 20 см' },
+  { label: 'Объём', s: '16 л', m: '25 л' },
+  { label: 'Размеры (Д × Ш × В)', s: '43 × 25 × 15 см', m: '43 × 28 × 21 см' },
   { label: 'Вес', s: '200 г', m: '250 г' },
   { label: 'Расцветки', s: 'Чёрный, коричневый', m: 'Чёрный, серый, коричневый' },
 ];
 
 /**
- * Сколько сумок влезает в чемодан размера S / M / L / XL (рекомендации владельца).
+ * Сколько сумок влезает в чемодан размера S / M / L / XL после сжатия (рекомендации владельца).
  * null — не влезет. Порядок: S, M, L, XL.
  */
 export const SUITCASE_SIZES = ['S', 'M', 'L', 'XL'] as const;
 export const suitcaseFit: { label: string; s: (string | null)[]; m: (string | null)[] } = {
   label: 'Для какого чемодана',
-  s: ['1 шт.', '2 шт.', '2–3 шт.', '3–4 шт.'],
-  m: [null, '1–2 шт.', '2 шт.', '2–3 шт.'],
+  s: ['1–2 шт.', '2–3 шт.', '3–4 шт.', '4–5 шт.'],
+  m: ['1 шт.', '1–2 шт.', '2–3 шт.', '3–4 шт.'],
 };

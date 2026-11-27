@@ -4,17 +4,17 @@ import { asset } from '@/lib/asset';
 const MODELS = [
   {
     name: 'Model S',
-    volume: '20 л',
+    volume: '16 л',
     colors: 'Чёрный · Коричневый',
     img: 'images/cutout/model-s-black-front',
     alt: 'Vaku Poof Model S, чёрная, вид спереди',
-    // Model S (43 см) визуально ≈18% меньше Model M (50 см): высота 77% против 94% кадра
-    imgCls: 'max-h-[77%] max-w-[76%]',
-    shadowCls: 'left-[20%] right-[20%]',
+    // Model S (16 л) визуально ≈14% меньше Model M (25 л): линейный масштаб (16/25)^(1/3) ≈ 0,86 — высота 81% против 94% кадра
+    imgCls: 'max-h-[81%] max-w-[80%]',
+    shadowCls: 'left-[18%] right-[18%]',
   },
   {
     name: 'Model M',
-    volume: '35 л',
+    volume: '25 л',
     colors: 'Чёрный · Серый · Коричневый',
     img: 'images/cutout/model-m-khaki-front',
     alt: 'Vaku Poof Model M, коричневая, вид спереди',

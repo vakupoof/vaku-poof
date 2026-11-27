@@ -10,7 +10,7 @@ import { SmoothScroll } from '@/components/SmoothScroll';
 export const metadata: Metadata = {
   title: 'Vaku Poof — вакуумная сумка со встроенным насосом',
   description:
-    'Vaku Poof Model S: 20 л, 43×26×18 см, 200 г. Встроенный электронасос USB-C — удерживайте кнопку 2 секунды, и вещи занимают до 50% меньше места.',
+    'Vaku Poof Model S: 16 л, 43×25×15 см, 200 г. Встроенный электронасос USB-C — удерживайте кнопку 2 секунды, и вещи занимают до 50% меньше места.',
 };
 
 export const viewport: Viewport = {
