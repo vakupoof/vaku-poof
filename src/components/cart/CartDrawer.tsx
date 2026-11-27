@@ -42,9 +42,7 @@ function buildOrderText(p: {
   discount: number;
   total: number;
   name: string;
-  contact: string;
-  region: string;
-  city: string;
+  phone: string;
   address: string;
   delivery: string;
 }) {
@@ -59,10 +57,8 @@ function buildOrderText(p: {
     `Итого за товар: ${rub(p.total)}`,
     '',
     `ФИО получателя: ${p.name}`,
-    `Контакт: ${p.contact}`,
-    `Область / край / республика: ${p.region}`,
-    `Город / населённый пункт: ${p.city}`,
-    `Адрес ПВЗ или улица и дом: ${p.address}`,
+    `Телефон: ${p.phone}`,
+    `Адрес доставки (область, город, ПВЗ): ${p.address}`,
     `Доставка: ${p.delivery}`,
     `Отправка из ${SHOP.shipFrom}: стоимость и срок доставки рассчитаем до оплаты`,
   );
@@ -95,9 +91,7 @@ const field =
 export function CartDrawer() {
   const { open, lines, count, subtotal, discount, discounted, total } = useCart();
   const [name, setName] = useState('');
-  const [contact, setContact] = useState('');
-  const [region, setRegion] = useState('');
-  const [city, setCity] = useState('');
+  const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [delivery, setDelivery] = useState<DeliveryId>('cdek');
   const [errors, setErrors] = useState<Record<string, boolean>>({});
@@ -124,7 +118,7 @@ export function CartDrawer() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const err = { name: !name.trim(), contact: !contact.trim(), region: !region.trim(), city: !city.trim(), address: !address.trim() };
+    const err = { name: !name.trim(), phone: !phone.trim(), address: !address.trim() };
     setErrors(err);
     if (Object.values(err).some(Boolean) || lines.length === 0) return;
     const text = buildOrderText({
@@ -133,9 +127,7 @@ export function CartDrawer() {
       discount,
       total,
       name: name.trim(),
-      contact: contact.trim(),
-      region: region.trim(),
-      city: city.trim(),
+      phone: phone.trim(),
       address: address.trim(),
       delivery: DELIVERY.find((d) => d.id === delivery)!.name,
     });
@@ -263,11 +255,9 @@ export function CartDrawer() {
 
               <div className="mt-7 space-y-3">
                 <h3 className="font-mono text-[11px] uppercase tracking-[0.15em] text-ink/50">Данные для заказа</h3>
-                <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="ФИО полностью (как в паспорте для получения посылки)" aria-label="ФИО полностью (как в паспорте для получения посылки)" aria-invalid={errors.name} className={`${field} ${errors.name ? 'border-red-500' : ''}`} />
-                <input value={contact} onChange={(e) => setContact(e.target.value)} autoComplete="tel" placeholder="Телефон или контакт для связи" aria-label="Телефон или контакт для связи" aria-invalid={errors.contact} className={`${field} ${errors.contact ? 'border-red-500' : ''}`} />
-                <input value={region} onChange={(e) => setRegion(e.target.value)} autoComplete="address-level1" placeholder="Область / край / республика" aria-label="Область / край / республика" aria-invalid={errors.region} className={`${field} ${errors.region ? 'border-red-500' : ''}`} />
-                <input value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" placeholder="Город / населённый пункт" aria-label="Город / населённый пункт" aria-invalid={errors.city} className={`${field} ${errors.city ? 'border-red-500' : ''}`} />
-                <input value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" placeholder="Точный адрес ПВЗ или улица и дом" aria-label="Точный адрес ПВЗ или улица и дом" aria-invalid={errors.address} className={`${field} ${errors.address ? 'border-red-500' : ''}`} />
+                <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Иванов Иван Иванович (для получения в ПВЗ)" aria-label="ФИО полностью" aria-invalid={errors.name} className={`${field} ${errors.name ? 'border-red-500' : ''}`} />
+                <input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" placeholder="+7 999 000-00-00" aria-label="Телефон" aria-invalid={errors.phone} className={`${field} ${errors.phone ? 'border-red-500' : ''}`} />
+                <textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={2} autoComplete="street-address" placeholder="Московская обл., г. Химки, ул. Ленина 15 (удобный ПВЗ)" aria-label="Адрес доставки (область, город и адрес ПВЗ)" aria-invalid={errors.address} className={`${field} resize-none ${errors.address ? 'border-red-500' : ''}`} />
                 {Object.values(errors).some(Boolean) && <p className="text-[13px] text-red-600">Заполните все поля</p>}
               </div>
 
