@@ -30,9 +30,8 @@ jobs:
       - name: Build (static export)
         run: npm run build
         env:
-          # Сайт проекта живёт по адресу https://<user>.github.io/<repo>/
-          # Имя берётся из репозитория (ожидается vaku-poof). Для своего домена — оставьте пустым.
-          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+          # Свой домен vakupoof.ru (корень сайта): basePath пустой, NEXT_PUBLIC_BASE_PATH не задаём.
+          # Для сайта проекта на github.io/<repo>/ задавали бы: NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
           NEXT_TELEMETRY_DISABLED: 1
 
       - name: Disable Jekyll

@@ -7,8 +7,8 @@ import 'lenis/dist/lenis.css';
 import './globals.css';
 import { SmoothScroll } from '@/components/SmoothScroll';
 
-/** Публичный адрес сайта (GitHub Pages). Мессенджеры лучше всего читают абсолютные ссылки на превью. */
-const SITE_URL = 'https://vakupoof.github.io/vaku-poof/';
+/** Публичный адрес сайта (свой домен). Мессенджеры лучше всего читают абсолютные ссылки на превью. */
+const SITE_URL = 'https://vakupoof.ru/';
 const OG_IMAGE = `${SITE_URL}og-image.jpg`;
 const TITLE = 'Vaku Poof — вакуумные сумки со встроенным насосом';
 const DESCRIPTION =

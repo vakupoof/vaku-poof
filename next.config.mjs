@@ -1,5 +1,5 @@
 // Статический экспорт под GitHub Pages.
-// NEXT_PUBLIC_BASE_PATH задаётся в CI (например, "/vaku-poof"); локально — пусто.
+// Свой домен vakupoof.ru → basePath пустой (корень). NEXT_PUBLIC_BASE_PATH нужен только для размещения в подпапке (github.io/<repo>/).
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 /** @type {import('next').NextConfig} */

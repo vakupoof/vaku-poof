@@ -14,3 +14,11 @@ RAW MEDIA/
 .env*.local
 .DS_Store
 Thumbs.db
+
+# Reels: сгенерированные клипы и результаты тяжёлые
+reels_studio/reels/*/clips/
+reels_studio/reels/*/output/
+
+# Рабочие материалы карточек Wildberries — тяжёлые, в репозиторий не кладём
+wb-*
+wb35/
