@@ -17,7 +17,6 @@ export const WHATSAPP_URL = `https://wa.me/${SHOP.phoneDigits}`;
 export const whatsappUrl = (text: string) => `${WHATSAPP_URL}?text=${encodeURIComponent(text)}`;
 
 export const DELIVERY = [
-  { id: 'cdek', name: 'СДЭК' },
   { id: 'yandex', name: 'Яндекс Доставка' },
   { id: 'wb', name: 'ПВЗ Wildberries (посылка)' },
   { id: 'ozon', name: 'ПВЗ Ozon (посылка)' },

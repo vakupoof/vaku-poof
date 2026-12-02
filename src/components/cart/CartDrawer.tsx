@@ -9,14 +9,6 @@ import { estimateShipping, parcelWeightG, type Place } from '@/lib/shipping';
 import { SHOP, DELIVERY, DeliveryId, MAX_URL, TELEGRAM_URL, whatsappUrl } from '@/config/shop';
 
 function DeliveryIcon({ id }: { id: DeliveryId }) {
-  if (id === 'cdek')
-    return (
-      <svg viewBox="0 0 40 40" className="h-9 w-9 shrink-0" aria-hidden>
-        <rect width="40" height="40" rx="10" fill="#1ab248" />
-        <path d="M12 13h13a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H12z" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round" />
-        <circle cx="26" cy="28" r="3" fill="#fff" />
-      </svg>
-    );
   if (id === 'yandex')
     return (
       <svg viewBox="0 0 40 40" className="h-9 w-9 shrink-0" aria-hidden>
@@ -104,7 +96,7 @@ export function CartDrawer() {
   const [cityQuery, setCityQuery] = useState('');
   const [place, setPlace] = useState<Place | null>(null);
   const [address, setAddress] = useState('');
-  const [delivery, setDelivery] = useState<DeliveryId>('cdek');
+  const [delivery, setDelivery] = useState<DeliveryId>('yandex');
   const [errors, setErrors] = useState<Record<string, boolean>>({});
   const [order, setOrder] = useState<{ text: string; copied: boolean } | null>(null);
   const [recopied, setRecopied] = useState(false);

@@ -14,7 +14,7 @@ const ic = {
 const STEPS = [
   {
     title: 'Заказ',
-    text: `Выбираете модель, цвет и удобную службу (СДЭК, Яндекс, ПВЗ WB или Ozon). От ${SHOP.discountFromQty} шт. — скидка −${SHOP.discountPercent}%.`,
+    text: `Выбираете модель, цвет и удобную службу (Яндекс, ПВЗ WB или Ozon). От ${SHOP.discountFromQty} шт. — скидка −${SHOP.discountPercent}%.`,
     icon: (
       <svg {...ic}>
         <path d="M5 8h14l-1.2 11.200a1.500 1.500 0 0 1-1.500 1.300H7.700a1.500 1.500 0 0 1-1.500-1.300L5 8Z" />
