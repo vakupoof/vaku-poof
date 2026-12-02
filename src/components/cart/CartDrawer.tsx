@@ -6,7 +6,7 @@ import { useCart, setCartOpen, changeQty, removeFromCart, rub, CartLine } from '
 import { MaxLogo } from '@/components/ui/MaxLogo';
 import { CityPicker } from '@/components/cart/CityPicker';
 import { estimateShipping, parcelWeightG, type Place } from '@/lib/shipping';
-import { SHOP, DELIVERY, DeliveryId, MAX_URL, TELEGRAM_URL, whatsappUrl } from '@/config/shop';
+import { SHOP, DELIVERY, DeliveryId, MAX_URL, TELEGRAM_URL, MARKETPLACE_LINKS, whatsappUrl } from '@/config/shop';
 
 function DeliveryIcon({ id }: { id: DeliveryId }) {
   if (id === 'yandex')
@@ -353,6 +353,20 @@ export function CartDrawer() {
               </button>
             </div>
           </form>
+        )}
+
+        {/* запасная тихая строка: карточки на маркетплейсах (только здесь, не в «Ценах») */}
+        {(order || lines.length > 0) && (
+          <p className="shrink-0 border-t border-ink/10 px-6 pb-4 pt-3 text-[11px] leading-snug text-ink/45">
+            На сайте цена ниже и действует скидка −5% от 2 шт. Сравнить цены и почитать отзывы можно на наших карточках:{' '}
+            <a href={MARKETPLACE_LINKS.wildberries} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink/70">
+              Wildberries
+            </a>
+            {' · '}
+            <a href={MARKETPLACE_LINKS.ozon} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink/70">
+              Ozon
+            </a>
+          </p>
         )}
       </aside>
     </div>

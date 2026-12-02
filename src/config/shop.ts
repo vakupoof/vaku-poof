@@ -23,3 +23,9 @@ export const DELIVERY = [
 ] as const;
 
 export type DeliveryId = (typeof DELIVERY)[number]['id'];
+
+/** Карточки на маркетплейсах — только тихая строка внизу корзины (в блоке «Цены» ссылок на маркетплейсы нет). */
+export const MARKETPLACE_LINKS = {
+  wildberries: 'https://www.wildberries.ru/catalog/880921739/detail.aspx',
+  ozon: 'https://www.ozon.ru/product/3814242402/',
+} as const;
