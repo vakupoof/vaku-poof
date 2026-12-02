@@ -355,18 +355,37 @@ export function CartDrawer() {
           </form>
         )}
 
-        {/* запасная тихая строка: карточки на маркетплейсах (только здесь, не в «Ценах») */}
+        {/* запасной вариант: заказ на маркетплейсе (кнопки только здесь, не в «Ценах») */}
         {(order || lines.length > 0) && (
-          <p className="shrink-0 border-t border-ink/10 px-6 pb-4 pt-3 text-[11px] leading-snug text-ink/45">
-            На сайте цена ниже и действует скидка −5% от 2 шт. Сравнить цены и почитать отзывы можно на наших карточках:{' '}
-            <a href={MARKETPLACE_LINKS.wildberries} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink/70">
-              Wildberries
-            </a>
-            {' · '}
-            <a href={MARKETPLACE_LINKS.ozon} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink/70">
-              Ozon
-            </a>
-          </p>
+          <div className="shrink-0 border-t border-ink/10 px-6 pb-4 pt-3">
+            <p className="text-[12px] leading-snug text-ink/60">
+              На сайте цена ниже и действует скидка −5% от 2 шт. Посмотреть отзывы или заказать на маркетплейсе:
+            </p>
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
+              <a
+                href={MARKETPLACE_LINKS.wildberries}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#A73AFD] to-[#CB11AB] text-[14px] font-semibold text-white transition-transform hover:scale-[1.03]"
+              >
+                <svg viewBox="0 0 28 20" className="h-4 w-6 shrink-0" aria-hidden>
+                  <path d="M2 3l4.500 13 4-9.500L15 16l4.500-13M20 3l3.500 10L26 3" fill="none" stroke="#fff" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Wildberries
+              </a>
+              <a
+                href={MARKETPLACE_LINKS.ozon}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#005BFF] text-[14px] font-semibold text-white transition-transform hover:scale-[1.03]"
+              >
+                <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden>
+                  <circle cx="12" cy="12" r="7.500" fill="none" stroke="#fff" strokeWidth="3.200" />
+                </svg>
+                OZON
+              </a>
+            </div>
+          </div>
         )}
       </aside>
     </div>
