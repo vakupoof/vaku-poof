@@ -90,8 +90,9 @@ async function copyText(text: string): Promise<boolean> {
 function MarketplaceButtons() {
   return (
     <div className="mt-8 border-t border-ink/10 pt-4">
-      <p className="text-[12px] leading-snug text-ink/60">
-        На сайте цена ниже и действует скидка −5% от 2 шт. Посмотреть отзывы или заказать на маркетплейсе:
+      <h3 className="font-mono text-[11px] uppercase tracking-[0.15em] text-ink/50">Альтернативный способ покупки</h3>
+      <p className="mt-2 text-[12px] leading-snug text-ink/60">
+        На сайте цена ниже и скидка −5% от 2 шт., но при желании можно посмотреть отзывы или заказать на маркетплейсе
       </p>
       <div className="mt-2.5 grid grid-cols-2 gap-2">
         <a
