@@ -86,6 +86,41 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
+/** Запасной вариант: заказ на маркетплейсе. Кнопки только здесь — в самом низу прокрутки корзины, не в «Ценах». */
+function MarketplaceButtons() {
+  return (
+    <div className="mt-8 border-t border-ink/10 pt-4">
+      <p className="text-[12px] leading-snug text-ink/60">
+        На сайте цена ниже и действует скидка −5% от 2 шт. Посмотреть отзывы или заказать на маркетплейсе:
+      </p>
+      <div className="mt-2.5 grid grid-cols-2 gap-2">
+        <a
+          href={MARKETPLACE_LINKS.wildberries}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#A73AFD] to-[#CB11AB] text-[14px] font-semibold text-white transition-transform hover:scale-[1.03]"
+        >
+          <svg viewBox="0 0 28 20" className="h-4 w-6 shrink-0" aria-hidden>
+            <path d="M2 3l4.500 13 4-9.500L15 16l4.500-13M20 3l3.500 10L26 3" fill="none" stroke="#fff" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Wildberries
+        </a>
+        <a
+          href={MARKETPLACE_LINKS.ozon}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#005BFF] text-[14px] font-semibold text-white transition-transform hover:scale-[1.03]"
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden>
+            <circle cx="12" cy="12" r="7.500" fill="none" stroke="#fff" strokeWidth="3.200" />
+          </svg>
+          OZON
+        </a>
+      </div>
+    </div>
+  );
+}
+
 const field =
   'w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-[15px] outline-none transition-colors placeholder:text-ink/35 focus:border-ink';
 
@@ -209,6 +244,7 @@ export function CartDrawer() {
             <button type="button" onClick={() => setOrder(null)} className="mt-3 text-center text-[13px] text-ink/45 hover:text-ink">
               ← Вернуться в корзину
             </button>
+            <MarketplaceButtons />
           </div>
         ) : lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
@@ -302,9 +338,8 @@ export function CartDrawer() {
                   ))}
                 </div>
               </div>
-            </div>
 
-            <div className="border-t border-ink/10 bg-white/60 px-6 py-5">
+              <div className="mt-6 rounded-2xl bg-white/60 p-4">
               <dl className="space-y-1.5 text-[14px]">
                 {discounted && (
                   <>
@@ -333,9 +368,9 @@ export function CartDrawer() {
                       </dt>
                       <dd className="shrink-0">~{rub(shipEst)}</dd>
                     </div>
-                    <div className="flex justify-between border-t border-ink/10 pt-2 text-lg font-semibold">
+                    <div className="flex justify-between gap-3 border-t border-ink/10 pt-2 text-base font-semibold">
                       <dt>Примерный итог с доставкой</dt>
-                      <dd>~{rub(grandTotal)}</dd>
+                      <dd className="shrink-0 whitespace-nowrap">~{rub(grandTotal)}</dd>
                     </div>
                   </>
                 ) : (
@@ -348,44 +383,24 @@ export function CartDrawer() {
               <p className="mt-1.5 text-[12px] leading-snug text-ink/55">
                 Это расчёт по расстоянию от {SHOP.shipFrom}. Точную цену и срок до вашего ПВЗ подтвердим в чате перед оплатой.
               </p>
-              <button type="submit" className="mt-4 w-full rounded-full bg-ink py-4 text-[15px] font-medium text-paper transition-transform hover:scale-[1.02]">
+              </div>
+
+              <MarketplaceButtons />
+            </div>
+
+            <div className="shrink-0 border-t border-ink/10 bg-white/70 px-6 pb-2.5 pt-2.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="min-w-0 text-[14px] font-medium">
+                  {place && ship ? 'Итого (с доставкой)' : 'Итого (без доставки)'}
+                  {discounted && <span className="ml-2 text-[11px] font-normal text-ink/50">скидка −{SHOP.discountPercent}% учтена</span>}
+                </p>
+                <p className="shrink-0 text-lg font-semibold tabular-nums">{place && ship ? `~${rub(grandTotal)}` : rub(total)}</p>
+              </div>
+              <button type="submit" className="mt-1.5 h-[42px] w-full rounded-full bg-ink text-[15px] font-medium text-paper transition-transform hover:scale-[1.02]">
                 Оформить заказ
               </button>
             </div>
           </form>
-        )}
-
-        {/* запасной вариант: заказ на маркетплейсе (кнопки только здесь, не в «Ценах») */}
-        {(order || lines.length > 0) && (
-          <div className="shrink-0 border-t border-ink/10 px-6 pb-4 pt-3">
-            <p className="text-[12px] leading-snug text-ink/60">
-              На сайте цена ниже и действует скидка −5% от 2 шт. Посмотреть отзывы или заказать на маркетплейсе:
-            </p>
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
-              <a
-                href={MARKETPLACE_LINKS.wildberries}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#A73AFD] to-[#CB11AB] text-[14px] font-semibold text-white transition-transform hover:scale-[1.03]"
-              >
-                <svg viewBox="0 0 28 20" className="h-4 w-6 shrink-0" aria-hidden>
-                  <path d="M2 3l4.500 13 4-9.500L15 16l4.500-13M20 3l3.500 10L26 3" fill="none" stroke="#fff" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                Wildberries
-              </a>
-              <a
-                href={MARKETPLACE_LINKS.ozon}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#005BFF] text-[14px] font-semibold text-white transition-transform hover:scale-[1.03]"
-              >
-                <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden>
-                  <circle cx="12" cy="12" r="7.500" fill="none" stroke="#fff" strokeWidth="3.200" />
-                </svg>
-                OZON
-              </a>
-            </div>
-          </div>
         )}
       </aside>
     </div>
