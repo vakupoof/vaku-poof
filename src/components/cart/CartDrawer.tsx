@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { asset } from '@/lib/asset';
 import { useCart, setCartOpen, changeQty, removeFromCart, rub, CartLine } from '@/lib/cart';
 import { MaxLogo } from '@/components/ui/MaxLogo';
+import { CityPicker } from '@/components/cart/CityPicker';
+import { estimateShipping, parcelWeightG, type Place } from '@/lib/shipping';
 import { SHOP, DELIVERY, DeliveryId, MAX_URL, TELEGRAM_URL, whatsappUrl } from '@/config/shop';
 
 function DeliveryIcon({ id }: { id: DeliveryId }) {
@@ -44,8 +46,11 @@ function buildOrderText(p: {
   total: number;
   name: string;
   phone: string;
+  place: Place;
   address: string;
   delivery: string;
+  shipEst: number;
+  grandTotal: number;
 }) {
   const rows = p.lines.map(
     (l, i) => `${i + 1}. ${l.title}, ${l.colorName} — ${l.qty} шт. × ${rub(l.unitPrice)} = ${rub(l.qty * l.unitPrice)}`,
@@ -59,9 +64,12 @@ function buildOrderText(p: {
     '',
     `ФИО получателя: ${p.name}`,
     `Телефон: ${p.phone}`,
-    `Адрес доставки (область, город, ПВЗ): ${p.address}`,
+    `Город / населённый пункт: ${p.place.name}${p.place.region !== p.place.name ? `, ${p.place.region}` : ''}${p.place.exact ? '' : ' (нет в справочнике, расчёт по центру области)'}`,
+    `Адрес ПВЗ или улица и дом: ${p.address}`,
     `Доставка: ${p.delivery}`,
-    `Отправка из ${SHOP.shipFrom}: стоимость и срок доставки рассчитаем до оплаты`,
+    `Ориентир доставки до ${p.place.exact ? 'г. ' : ''}${p.place.name}: ~${rub(p.shipEst)} (расчёт по расстоянию от ${SHOP.shipFrom})`,
+    `Примерный итог с доставкой: ~${rub(p.grandTotal)}`,
+    `Точную цену и срок доставки подтвердим в чате перед оплатой`,
   );
   return out.join('\n');
 }
@@ -93,11 +101,19 @@ export function CartDrawer() {
   const { open, lines, count, subtotal, discount, discounted, total } = useCart();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [cityQuery, setCityQuery] = useState('');
+  const [place, setPlace] = useState<Place | null>(null);
   const [address, setAddress] = useState('');
   const [delivery, setDelivery] = useState<DeliveryId>('cdek');
   const [errors, setErrors] = useState<Record<string, boolean>>({});
   const [order, setOrder] = useState<{ text: string; copied: boolean } | null>(null);
   const [recopied, setRecopied] = useState(false);
+
+  // ориентир доставки: вес из корзины + расстояние от Новосибирска (локальный расчёт, src/lib/shipping.ts)
+  const weightG = useMemo(() => parcelWeightG(lines), [lines]);
+  const ship = useMemo(() => (place ? estimateShipping(place, weightG) : null), [place, weightG]);
+  const shipEst = ship ? ship.byCarrier[delivery] : 0;
+  const grandTotal = total + shipEst;
 
   // блокировка прокрутки страницы + Esc
   useEffect(() => {
@@ -119,9 +135,9 @@ export function CartDrawer() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const err = { name: !name.trim(), phone: !phone.trim(), address: !address.trim() };
+    const err = { name: !name.trim(), phone: !phone.trim(), city: !place, address: !address.trim() };
     setErrors(err);
-    if (Object.values(err).some(Boolean) || lines.length === 0) return;
+    if (Object.values(err).some(Boolean) || lines.length === 0 || !place || !ship) return;
     const text = buildOrderText({
       lines,
       subtotal,
@@ -129,8 +145,11 @@ export function CartDrawer() {
       total,
       name: name.trim(),
       phone: phone.trim(),
+      place,
       address: address.trim(),
       delivery: DELIVERY.find((d) => d.id === delivery)!.name,
+      shipEst,
+      grandTotal,
     });
     const copied = await copyText(text);
     setOrder({ text, copied });
@@ -259,8 +278,17 @@ export function CartDrawer() {
                 <h3 className="font-mono text-[11px] uppercase tracking-[0.15em] text-ink/50">Данные для заказа</h3>
                 <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Иванов Иван Иванович (для получения в ПВЗ)" aria-label="ФИО полностью" aria-invalid={errors.name} className={`${field} ${errors.name ? 'border-red-500' : ''}`} />
                 <input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" placeholder="+7 999 000-00-00" aria-label="Телефон" aria-invalid={errors.phone} className={`${field} ${errors.phone ? 'border-red-500' : ''}`} />
-                <textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={2} autoComplete="street-address" placeholder="Московская обл., г. Химки, ул. Ленина 15 (удобный ПВЗ)" aria-label="Адрес доставки (область, город и адрес ПВЗ)" aria-invalid={errors.address} className={`${field} resize-none ${errors.address ? 'border-red-500' : ''}`} />
-                {Object.values(errors).some(Boolean) && <p className="text-[13px] text-red-600">Заполните все поля</p>}
+                <CityPicker
+                  query={cityQuery}
+                  onQuery={setCityQuery}
+                  place={place}
+                  onPlace={setPlace}
+                  invalid={errors.city}
+                  active={open}
+                  className={field}
+                />
+                <input value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" placeholder="Адрес ПВЗ (или улица и дом), напр. ул. Ленина 15" aria-label="Адрес ПВЗ (или улица и дом)" aria-invalid={errors.address} className={`${field} ${errors.address ? 'border-red-500' : ''}`} />
+                {Object.values(errors).some(Boolean) && <p className="text-[13px] text-red-600">{errors.city && !errors.name && !errors.phone && !errors.address ? 'Выберите город из списка (или область, если его нет)' : 'Заполните все поля и выберите город из списка'}</p>}
               </div>
 
               <div className="mt-6">
@@ -276,7 +304,8 @@ export function CartDrawer() {
                       className="flex items-center gap-3 rounded-xl border border-ink/15 bg-white px-3 py-2.5 text-left text-[15px] transition-colors aria-checked:border-ink aria-checked:ring-1 aria-checked:ring-ink"
                     >
                       <DeliveryIcon id={d.id} />
-                      {d.name}
+                      <span className="flex-1">{d.name}</span>
+                      {ship && <span className="font-mono text-[13px] text-ink/60">~{rub(ship.byCarrier[d.id])}</span>}
                     </button>
                   ))}
                 </div>
@@ -297,16 +326,35 @@ export function CartDrawer() {
                     </div>
                   </>
                 )}
-                <div className="flex justify-between pt-1 text-lg font-semibold">
-                  <dt>К оплате за товар</dt>
+                <div className="flex justify-between pt-1 text-base font-semibold">
+                  <dt>Товары{discounted ? ' (со скидкой)' : ''}</dt>
                   <dd>{rub(total)}</dd>
                 </div>
+                {place && ship ? (
+                  <>
+                    <div className="flex justify-between gap-3">
+                      <dt>
+                        Ориентировочная доставка
+                        <span className="block text-[12px] text-ink/50">
+                          {DELIVERY.find((d) => d.id === delivery)!.name} до {place.exact ? 'г. ' : ''}{place.name}
+                        </span>
+                      </dt>
+                      <dd className="shrink-0">~{rub(shipEst)}</dd>
+                    </div>
+                    <div className="flex justify-between border-t border-ink/10 pt-2 text-lg font-semibold">
+                      <dt>Примерный итог с доставкой</dt>
+                      <dd>~{rub(grandTotal)}</dd>
+                    </div>
+                  </>
+                ) : (
+                  <p className="pt-1 text-[12px] text-ink/50">Выберите город — покажем ориентир стоимости доставки из {SHOP.shipFrom}.</p>
+                )}
               </dl>
               <p className="mt-3 text-[12px] leading-snug text-ink/55">
                 Оплата за товар — по СБП или картой (пришлём официальную ссылку от ИП после подтверждения).
               </p>
               <p className="mt-1.5 text-[12px] leading-snug text-ink/55">
-                Отправка из {SHOP.shipFrom}. Перед оплатой мы предварительно рассчитаем стоимость и срок доставки до вашего ПВЗ и пришлём в чат вместе со ссылкой на оплату.
+                Это расчёт по расстоянию от {SHOP.shipFrom}. Точную цену и срок до вашего ПВЗ подтвердим в чате перед оплатой.
               </p>
               <button type="submit" className="mt-4 w-full rounded-full bg-ink py-4 text-[15px] font-medium text-paper transition-transform hover:scale-[1.02]">
                 Оформить заказ
