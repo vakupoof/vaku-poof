@@ -12,7 +12,7 @@ const SITE_URL = 'https://vakupoof.ru/';
 const OG_IMAGE = `${SITE_URL}og-image.jpg`;
 const TITLE = 'Vaku Poof — вакуумные сумки со встроенным насосом';
 const DESCRIPTION =
-  'Вакуумные сумки со встроенным USB-C насосом: Model S (16 л) и Model M (27 л). Одно нажатие — и вещи занимают до 50% меньше места в чемодане. Скидка −5% от 2 сумок.';
+  'Вакуумные сумки со встроенным USB-C насосом: Model S (20 л) и Model M (35 л). Одно нажатие — и вещи занимают до 50% меньше места в чемодане. Скидка −5% от 2 сумок.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

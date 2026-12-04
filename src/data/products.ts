@@ -46,7 +46,7 @@ export const products: Product[] = [
   {
     id: 'model-s',
     name: 'Model S',
-    volumeL: 16,
+    volumeL: 20,
     status: 'available',
     tagline: 'Ручная кладь и чемодан. Встроенный насос USB-C.',
     // фото Model S — горизонтальные 3:2, в карточке кадрируются по центру
@@ -79,7 +79,7 @@ export const products: Product[] = [
   {
     id: 'model-m',
     name: 'Model M',
-    volumeL: 27,
+    volumeL: 35,
     status: 'available',
     tagline: 'Больше объёма для длинных поездок и большого чемодана.',
     // фото Model M — готовые портреты 4:5 (бирка поставщика с фото удалена)
@@ -108,8 +108,8 @@ export interface CompareRow {
 }
 
 export const compareSpecs: CompareRow[] = [
-  { label: 'Объём', s: '16 л', m: '27 л' },
-  { label: 'Размеры (Д × Ш × В)', s: '43 × 25 × 15 см', m: '46 × 28 × 21 см' },
+  { label: 'Объём', s: '20 л', m: '35 л' },
+  { label: 'Размеры (Д × Ш × В)', s: '43 × 26 × 18 см', m: '50 × 35 × 20 см' },
   { label: 'Вес', s: '200 г', m: '250 г' },
   { label: 'Расцветки', s: 'Чёрный, коричневый', m: 'Чёрный, серый, коричневый' },
 ];
