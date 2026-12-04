@@ -137,7 +137,37 @@ function ProductCard({ product: p }: { product: Product }) {
         ))}
       </div>
 
-      <div className="mt-5 flex flex-col gap-2">
+      {/* статус наличия выбранного цвета */}
+      <p
+        className={`mt-3 inline-flex items-center gap-1.5 self-start rounded-full px-3 py-1 text-[13px] font-medium ${
+          color.inStock ? 'bg-[#dff0e3] text-[#1d6b35]' : 'bg-ink/8 text-ink/55'
+        }`}
+        aria-live="polite"
+      >
+        {color.inStock ? (
+          <>
+            <span aria-hidden className="text-[10px] leading-none text-[#2fa24f]">●</span> В наличии
+          </>
+        ) : (
+          'Нет в наличии'
+        )}
+      </p>
+
+      <div className="mt-4 flex flex-col gap-2">
+        {!color.inStock ? (
+          <>
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              className="w-full cursor-not-allowed rounded-full bg-ink/10 py-3.5 text-[15px] text-ink/40"
+            >
+              Нет в наличии
+            </button>
+            <p className="text-center text-[12px] text-ink/45">Выберите другой цвет</p>
+          </>
+        ) : (
+          <>
         <button
           type="button"
           onClick={() => addToCart(p.id, color.id, true)}
@@ -173,6 +203,8 @@ function ProductCard({ product: p }: { product: Product }) {
           >
             Добавить в корзину
           </button>
+        )}
+          </>
         )}
       </div>
     </article>

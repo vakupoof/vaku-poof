@@ -30,7 +30,7 @@ function load() {
     if (Array.isArray(raw)) {
       const items = raw.filter(
         (i): i is CartItem =>
-          i && typeof i.qty === 'number' && i.qty > 0 && PRICES_RUB[i.productId] != null && !!findColor(i.productId, i.colorId),
+          i && typeof i.qty === 'number' && i.qty > 0 && PRICES_RUB[i.productId] != null && !!findColor(i.productId, i.colorId)?.inStock,
       );
       state = { items, open: false };
     }
@@ -55,6 +55,7 @@ function findColor(productId: string, colorId: string) {
 
 export function addToCart(productId: string, colorId: ColorId, openCart = false) {
   load();
+  if (!findColor(productId, colorId)?.inStock) return; // нет в наличии
   const exists = state.items.some((i) => i.productId === productId && i.colorId === colorId);
   const items = exists
     ? state.items.map((i) => (i.productId === productId && i.colorId === colorId ? { ...i, qty: Math.min(i.qty + 1, 20) } : i))

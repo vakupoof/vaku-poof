@@ -10,6 +10,8 @@ export interface ProductColor {
   id: ColorId;
   name: string;
   swatch: string;
+  /** В наличии. false → в «Ценах» «Нет в наличии», кнопки покупки неактивны, в корзину цвет не добавить. */
+  inStock: boolean;
   /** Базовые пути без суффикса размера/расширения: `<base>-800.webp` и т.д. */
   photos: string[];
 }
@@ -53,7 +55,7 @@ export const products: Product[] = [
       {
         id: 'black',
         name: 'Чёрный',
-        swatch: SWATCH.black,
+        swatch: SWATCH.black, inStock: true,
         photos: [
           `${S}/black/model-s-black-01`,
           `${S}/black/model-s-black-02`,
@@ -64,7 +66,7 @@ export const products: Product[] = [
       {
         id: 'khaki',
         name: 'Коричневый',
-        swatch: SWATCH.khaki,
+        swatch: SWATCH.khaki, inStock: true,
         photos: [
           `${S}/khaki/model-s-khaki-01`,
           `${S}/khaki/model-s-khaki-03`,
@@ -83,12 +85,12 @@ export const products: Product[] = [
     // фото Model M — готовые портреты 4:5 (бирка поставщика с фото удалена)
     media: { widths: [800, 1120], ratio: [4, 5], imgClass: 'object-center' },
     colors: [
-      { id: 'black', name: 'Чёрный', swatch: SWATCH.black, photos: [`${M}/black/model-m-black-01`] },
-      { id: 'grey', name: 'Серый', swatch: SWATCH.grey, photos: [`${M}/grey/model-m-grey-01`] },
+      { id: 'black', name: 'Чёрный', swatch: SWATCH.black, inStock: true, photos: [`${M}/black/model-m-black-01`] },
+      { id: 'grey', name: 'Серый', swatch: SWATCH.grey, inStock: true, photos: [`${M}/grey/model-m-grey-01`] },
       {
         id: 'khaki',
         name: 'Коричневый',
-        swatch: SWATCH.khaki,
+        swatch: SWATCH.khaki, inStock: true,
         photos: [`${M}/khaki/model-m-khaki-01`, `${M}/khaki/model-m-khaki-02`, `${M}/khaki/model-m-khaki-03`],
       },
     ],
