@@ -1,5 +1,6 @@
 import { HeaderScroll } from '@/components/HeaderScroll';
 import { CartButton } from '@/components/cart/CartButton';
+import { NewYearFlake } from '@/components/NewYearFlake';
 
 const NAV = [
   { href: '#how', label: 'Как работает' },
@@ -16,8 +17,9 @@ export function Header() {
     <HeaderScroll />
     <header className="site-hdr pointer-events-none fixed inset-x-0 top-0 z-50 mix-blend-difference text-white">
       <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-5 md:px-10">
-        <a href="#hero" className="pointer-events-auto text-[17px] font-semibold tracking-[-0.02em]">
+        <a href="#hero" className="pointer-events-auto relative text-[17px] font-semibold tracking-[-0.02em]">
           Vaku&nbsp;Poof
+          <NewYearFlake />
         </a>
         <nav aria-label="Основное меню" className="pointer-events-auto hidden gap-8 text-sm md:flex">
           {NAV.map((n) => (

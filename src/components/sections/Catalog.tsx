@@ -6,9 +6,12 @@ import { formatPrice } from '@/config/pricing';
 import { SHOP } from '@/config/shop';
 import { Picture } from '@/components/ui/Picture';
 import { addToCart, changeQty, useCart } from '@/lib/cart';
+import { Snowflake } from '@/components/ui/Snowflake';
+import { useNewYear } from '@/lib/useNewYear';
 
 /** Карточки моделей в стиле Bellroy / Monos: только товары в наличии (S и M). */
 export function Catalog() {
+  const newYear = useNewYear();
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
@@ -31,6 +34,12 @@ export function Catalog() {
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
         <div data-reveal className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
+            {newYear && (
+              <p className="mb-4 flex w-fit items-center gap-2 rounded-full border border-ink/15 bg-white/70 px-4 py-1.5 text-[13px] font-medium text-ink">
+                <Snowflake className="h-3.5 w-3.5 shrink-0 text-[#5b8fc7]" />
+                Отличный подарок к Новому году · −5% от 2 шт.
+              </p>
+            )}
             <h2 className="text-[clamp(2rem,4.5vw,3.8rem)] font-semibold leading-[1] tracking-[-0.03em]">Цены</h2>
             <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[14px] font-medium text-paper">
               <span className="rounded-full bg-lime px-2 py-0.5 font-mono text-[12px] text-ink">−{SHOP.discountPercent}%</span>
