@@ -1,6 +1,6 @@
 import { HeaderScroll } from '@/components/HeaderScroll';
 import { CartButton } from '@/components/cart/CartButton';
-import { NewYearFlake } from '@/components/NewYearFlake';
+import { NewYearHat } from '@/components/NewYearHat';
 
 const NAV = [
   { href: '#how', label: 'Как работает' },
@@ -19,7 +19,6 @@ export function Header() {
       <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-5 md:px-10">
         <a href="#hero" className="pointer-events-auto relative text-[17px] font-semibold tracking-[-0.02em]">
           Vaku&nbsp;Poof
-          <NewYearFlake />
         </a>
         <nav aria-label="Основное меню" className="pointer-events-auto hidden gap-8 text-sm md:flex">
           {NAV.map((n) => (
@@ -38,8 +37,9 @@ export function Header() {
       */}
       <div className="site-hdr pointer-events-none fixed inset-x-0 top-0 z-50">
         <div className="mx-auto flex min-h-9 max-w-[1400px] items-center gap-3 px-5 py-5 md:gap-4 md:px-10">
-          <span aria-hidden className="invisible text-[17px] font-semibold tracking-[-0.02em]">
+          <span aria-hidden className="invisible relative text-[17px] font-semibold tracking-[-0.02em]">
             Vaku&nbsp;Poof
+            <NewYearHat />
           </span>
           <a
             href="https://instagram.com/vaku_poof"

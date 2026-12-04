@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { LoopVideo } from '@/components/ui/LoopVideo';
-import { Snowfall } from '@/components/Snowfall';
 
 /**
  * Hero: понятный заголовок на 3 строки + один визуальный хук — зацикленное мини-обзор
@@ -109,8 +108,6 @@ export function Hero() {
           </div>
         </div>
       </div>
-      {/* сезонный декор (src/config/season.ts): деликатный снегопад, сам выключается */}
-      <Snowfall />
     </section>
   );
 }

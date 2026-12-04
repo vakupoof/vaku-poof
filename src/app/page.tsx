@@ -12,11 +12,16 @@ import { Delivery } from '@/components/sections/Delivery';
 import { Contacts } from '@/components/sections/Contacts';
 import { Footer } from '@/components/sections/Footer';
 import { CartDrawer } from '@/components/cart/CartDrawer';
+import { Snowfall } from '@/components/Snowfall';
+import { NewYearBar } from '@/components/NewYearBar';
 
 export default function Home() {
   return (
     <>
       <Header />
+      {/* сезонный декор (src/config/season.ts): лента с гирляндой под шапкой и снегопад по всей странице */}
+      <NewYearBar />
+      <Snowfall />
       <main>
         <Hero />
         <HowTo />

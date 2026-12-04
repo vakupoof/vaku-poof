@@ -173,3 +173,22 @@ body {
     animation: none;
   }
 }
+
+/* Новогодняя гирлянда: мягкое мерцание огоньков */
+@keyframes ny-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.ny-bulb {
+  animation: ny-twinkle 2.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-bulb {
+    animation: none;
+  }
+}

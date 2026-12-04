@@ -7,6 +7,7 @@ import { SHOP } from '@/config/shop';
 import { Picture } from '@/components/ui/Picture';
 import { addToCart, changeQty, useCart } from '@/lib/cart';
 import { Snowflake } from '@/components/ui/Snowflake';
+import { GiftBow } from '@/components/ui/GiftBow';
 import { useNewYear } from '@/lib/useNewYear';
 
 /** Карточки моделей в стиле Bellroy / Monos: только товары в наличии (S и M). */
@@ -35,8 +36,8 @@ export function Catalog() {
         <div data-reveal className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             {newYear && (
-              <p className="mb-4 flex w-fit items-center gap-2 rounded-full border border-ink/15 bg-white/70 px-4 py-1.5 text-[13px] font-medium text-ink">
-                <Snowflake className="h-3.5 w-3.5 shrink-0 text-[#5b8fc7]" />
+              <p className="mb-4 flex w-fit items-center gap-2 rounded-full bg-[#c8102e] px-4 py-1.5 text-[13px] font-medium text-white shadow-[0_6px_18px_-8px_rgba(200,16,46,0.7)]">
+                <Snowflake className="h-3.5 w-3.5 shrink-0 text-white" />
                 Отличный подарок к Новому году · −5% от 2 шт.
               </p>
             )}
@@ -79,6 +80,7 @@ export function Catalog() {
 }
 
 function ProductCard({ product: p }: { product: Product }) {
+  const newYear = useNewYear();
   const [ci, setCi] = useState(0);
   const color = p.colors[ci];
   const photos = color.photos;
@@ -114,7 +116,11 @@ function ProductCard({ product: p }: { product: Product }) {
         <span className="absolute left-4 top-4 rounded-full bg-ink px-3 py-1 font-mono text-[11px] tracking-[0.1em] text-paper">
           −{SHOP.discountPercent}% от {SHOP.discountFromQty} шт.
         </span>
-        {p.volumeL && <span className="absolute right-4 top-4 font-mono text-[12px] text-ink/50">{p.volumeL} л</span>}
+        {p.volumeL && (
+          <span className={`absolute top-4 font-mono text-[12px] text-ink/50 ${newYear ? 'right-[76px]' : 'right-4'}`}>{p.volumeL} л</span>
+        )}
+        {/* новогодний подарочный бант в углу карточки (src/config/season.ts) */}
+        {newYear && <GiftBow className="pointer-events-none absolute right-2 top-2 h-[50px] w-[64px] drop-shadow-[0_3px_4px_rgba(120,10,25,0.25)]" />}
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
