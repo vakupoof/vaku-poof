@@ -1,0 +1,43 @@
+{
+ "discountFromQty": 2,
+ "discountPercent": 5,
+ "delivery": {
+  "yandex": "Яндекс Доставка",
+  "wb": "ПВЗ Wildberries (посылка)",
+  "ozon": "ПВЗ Ozon (посылка)"
+ },
+ "products": {
+  "model-s": {
+   "title": "Model S · 20 л",
+   "price": 2200,
+   "colors": {
+    "black": {
+     "name": "Чёрный",
+     "inStock": true
+    },
+    "khaki": {
+     "name": "Коричневый",
+     "inStock": true
+    }
+   }
+  },
+  "model-m": {
+   "title": "Model M · 35 л",
+   "price": 2500,
+   "colors": {
+    "black": {
+     "name": "Чёрный",
+     "inStock": true
+    },
+    "grey": {
+     "name": "Серый",
+     "inStock": true
+    },
+    "khaki": {
+     "name": "Коричневый",
+     "inStock": true
+    }
+   }
+  }
+ }
+}

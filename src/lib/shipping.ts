@@ -63,6 +63,15 @@ export function placeFromCity(c: { name: string; region: string; lat: number; lo
   return { name: c.name, region: c.region, lat: c.lat, lon: c.lon, exact: true };
 }
 
+/** Дальнее / авиа-направление: нужен ручной расчёт, онлайн-оплату не предлагаем (см. SHIPPING.manualQuote). */
+export function needsManualQuote(place: Place): boolean {
+  const q = SHIPPING.manualQuote;
+  const name = norm(place.name);
+  if ((q.regions as readonly string[]).includes(place.region)) return true;
+  if (q.cities.some((c) => norm(c) === name)) return true;
+  return !place.exact && (q.unknownPlaceRegions as readonly string[]).includes(place.region);
+}
+
 /** Расстояние по прямой, км (гаверсинус). */
 export function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371;

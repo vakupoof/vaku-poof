@@ -1,0 +1,9 @@
+{
+  "name": "vaku-poof-pay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Оплата Vaku Poof через Точка Банк — Yandex Cloud Functions",
+  "main": "index.js",
+  "engines": { "node": ">=20" },
+  "scripts": { "sync": "node sync.cjs", "test": "node test.cjs" }
+}

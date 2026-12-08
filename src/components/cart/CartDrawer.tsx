@@ -5,7 +5,8 @@ import { asset } from '@/lib/asset';
 import { useCart, setCartOpen, changeQty, removeFromCart, rub, CartLine } from '@/lib/cart';
 import { MaxLogo } from '@/components/ui/MaxLogo';
 import { CityPicker } from '@/components/cart/CityPicker';
-import { estimateShipping, parcelWeightG, type Place } from '@/lib/shipping';
+import { estimateShipping, needsManualQuote, parcelWeightG, type Place } from '@/lib/shipping';
+import { PAYMENTS_ENABLED, requestPayment } from '@/lib/pay';
 import { SHOP, DELIVERY, DeliveryId, MAX_URL, TELEGRAM_URL, MARKETPLACE_LINKS, whatsappUrl } from '@/config/shop';
 
 function DeliveryIcon({ id }: { id: DeliveryId }) {
@@ -38,11 +39,13 @@ function buildOrderText(p: {
   total: number;
   name: string;
   phone: string;
+  email: string;
   place: Place;
   address: string;
   delivery: string;
   shipEst: number;
   grandTotal: number;
+  manual: boolean;
 }) {
   const rows = p.lines.map(
     (l, i) => `${i + 1}. ${l.title}, ${l.colorName} — ${l.qty} шт. × ${rub(l.unitPrice)} = ${rub(l.qty * l.unitPrice)}`,
@@ -56,12 +59,16 @@ function buildOrderText(p: {
     '',
     `ФИО получателя: ${p.name}`,
     `Телефон: ${p.phone}`,
+    `Email: ${p.email}`,
     `Город / населённый пункт: ${p.place.name}${p.place.region !== p.place.name ? `, ${p.place.region}` : ''}${p.place.exact ? '' : ' (нет в справочнике, расчёт по центру области)'}`,
     `Адрес ПВЗ или улица и дом: ${p.address}`,
     `Доставка: ${p.delivery}`,
     `Ориентир доставки до ${p.place.exact ? 'г. ' : ''}${p.place.name}: ~${rub(p.shipEst)} (расчёт по расстоянию от ${SHOP.shipFrom})`,
     `Примерный итог с доставкой: ~${rub(p.grandTotal)}`,
-    `Точную цену и срок доставки подтвердим в чате перед оплатой`,
+    p.manual
+      ? 'Дальнее направление: прошу рассчитать точную стоимость и срок доставки'
+      : 'Точную цену и срок доставки подтвердим в чате перед оплатой',
+    'Заказ без предоплаты — через мессенджер',
   );
   return out.join('\n');
 }
@@ -132,6 +139,10 @@ export function CartDrawer() {
   const [cityQuery, setCityQuery] = useState('');
   const [place, setPlace] = useState<Place | null>(null);
   const [address, setAddress] = useState('');
+  const [email, setEmail] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [notice, setNotice] = useState('');
   const [delivery, setDelivery] = useState<DeliveryId>('yandex');
   const [errors, setErrors] = useState<Record<string, boolean>>({});
   const [order, setOrder] = useState<{ text: string; copied: boolean } | null>(null);
@@ -142,6 +153,12 @@ export function CartDrawer() {
   const ship = useMemo(() => (place ? estimateShipping(place, weightG) : null), [place, weightG]);
   const shipEst = ship ? ship.byCarrier[delivery] : 0;
   const grandTotal = total + shipEst;
+  // дальнее / авиа-направление — только заявка на точный расчёт; online — оплата на сайте с фиксированной ценой доставки
+  const manual = place ? needsManualQuote(place) : false;
+  const online = PAYMENTS_ENABLED && !manual;
+  const approx = online ? '' : '~';
+
+  useEffect(() => setNotice(''), [place, delivery, lines.length]);
 
   // блокировка прокрутки страницы + Esc
   useEffect(() => {
@@ -161,11 +178,31 @@ export function CartDrawer() {
     if (!open) setOrder(null);
   }, [open]);
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const err = { name: !name.trim(), phone: !phone.trim(), city: !place, address: !address.trim() };
+  const validate = (form: HTMLFormElement | null) => {
+    const err = {
+      name: !name.trim(),
+      phone: phone.replace(/\D/g, '').length < 10,
+      email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()),
+      city: !place,
+      address: !address.trim(),
+      consent: !consent,
+    };
     setErrors(err);
-    if (Object.values(err).some(Boolean) || lines.length === 0 || !place || !ship) return;
+    const bad = Object.values(err).some(Boolean);
+    if (bad) {
+      setNotice(
+        err.name || err.phone || err.email || err.city || err.address
+          ? 'Заполните поля, отмеченные красным'
+          : 'Отметьте согласие с офертой и политикой',
+      );
+      setTimeout(() => form?.querySelector('[aria-invalid="true"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 50);
+    } else setNotice('');
+    return !bad && lines.length > 0 && !!place && !!ship;
+  };
+
+  /** Заказ без предоплаты: копируем текст и показываем выбор мессенджера. */
+  const sendToMessenger = async (form: HTMLFormElement | null) => {
+    if (!validate(form) || !place) return;
     const text = buildOrderText({
       lines,
       subtotal,
@@ -173,15 +210,46 @@ export function CartDrawer() {
       total,
       name: name.trim(),
       phone: phone.trim(),
+      email: email.trim(),
       place,
       address: address.trim(),
       delivery: DELIVERY.find((d) => d.id === delivery)!.name,
       shipEst,
       grandTotal,
+      manual,
     });
     const copied = await copyText(text);
     setOrder({ text, copied });
     setRecopied(false);
+  };
+
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    if (manual) return sendToMessenger(form);
+    if (!validate(form) || !place || paying) return;
+    if (!PAYMENTS_ENABLED) {
+      setNotice('Онлайн-оплата скоро заработает. Пока оформите заказ через мессенджер — без предоплаты.');
+      return;
+    }
+    setPaying(true);
+    try {
+      const url = await requestPayment({
+        items: lines.map(({ productId, colorId, qty }) => ({ productId, colorId, qty })),
+        place: { name: place.name, region: place.region, exact: place.exact },
+        delivery,
+        shippingPrice: shipEst,
+        name: name.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        address: address.trim(),
+        consent,
+      });
+      window.location.assign(url);
+    } catch (err) {
+      setNotice((err as Error).message);
+      setPaying(false);
+    }
   };
 
   const recopy = async () => {
@@ -307,6 +375,7 @@ export function CartDrawer() {
                 <h3 className="font-mono text-[11px] uppercase tracking-[0.15em] text-ink/50">Данные для заказа</h3>
                 <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Иванов Иван Иванович (для получения в ПВЗ)" aria-label="ФИО полностью" aria-invalid={errors.name} className={`${field} ${errors.name ? 'border-red-500' : ''}`} />
                 <input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" placeholder="+7 999 000-00-00" aria-label="Телефон" aria-invalid={errors.phone} className={`${field} ${errors.phone ? 'border-red-500' : ''}`} />
+                <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" inputMode="email" autoComplete="email" placeholder="Email (для электронного чека)" aria-label="Email (для электронного чека)" aria-invalid={errors.email} className={`${field} ${errors.email ? 'border-red-500' : ''}`} />
                 <CityPicker
                   query={cityQuery}
                   onQuery={setCityQuery}
@@ -316,8 +385,8 @@ export function CartDrawer() {
                   active={open}
                   className={field}
                 />
-                <input value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" placeholder="Адрес ПВЗ (или улица и дом), напр. ул. Ленина 15" aria-label="Адрес ПВЗ (или улица и дом)" aria-invalid={errors.address} className={`${field} ${errors.address ? 'border-red-500' : ''}`} />
-                {Object.values(errors).some(Boolean) && <p className="text-[13px] text-red-600">{errors.city && !errors.name && !errors.phone && !errors.address ? 'Выберите город из списка (или область, если его нет)' : 'Заполните все поля и выберите город из списка'}</p>}
+                <input value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" placeholder="Адрес ПВЗ (улица, дом)" aria-label="Адрес ПВЗ (улица, дом)" maxLength={140} aria-invalid={errors.address} className={`${field} ${errors.address ? 'border-red-500' : ''}`} />
+                {errors.city && <p className="text-[13px] text-red-600">Выберите город из списка (или область, если его нет)</p>}
               </div>
 
               <div className="mt-6">
@@ -334,7 +403,7 @@ export function CartDrawer() {
                     >
                       <DeliveryIcon id={d.id} />
                       <span className="flex-1">{d.name}</span>
-                      {ship && <span className="font-mono text-[13px] text-ink/60">~{rub(ship.byCarrier[d.id])}</span>}
+                      {ship && <span className="font-mono text-[13px] text-ink/60">{approx}{rub(ship.byCarrier[d.id])}</span>}
                     </button>
                   ))}
                 </div>
@@ -362,29 +431,57 @@ export function CartDrawer() {
                   <>
                     <div className="flex justify-between gap-3">
                       <dt>
-                        Ориентировочная доставка
+                        {online ? 'Доставка' : 'Ориентировочная доставка'}
                         <span className="block text-[12px] text-ink/50">
                           {DELIVERY.find((d) => d.id === delivery)!.name} до {place.exact ? 'г. ' : ''}{place.name}
                         </span>
                       </dt>
-                      <dd className="shrink-0">~{rub(shipEst)}</dd>
+                      <dd className="shrink-0">{approx}{rub(shipEst)}</dd>
                     </div>
                     <div className="flex justify-between gap-3 border-t border-ink/10 pt-2 text-base font-semibold">
-                      <dt>Примерный итог с доставкой</dt>
-                      <dd className="shrink-0 whitespace-nowrap">~{rub(grandTotal)}</dd>
+                      <dt>{online ? 'Итого с доставкой' : 'Примерный итог с доставкой'}</dt>
+                      <dd className="shrink-0 whitespace-nowrap">{approx}{rub(grandTotal)}</dd>
                     </div>
                   </>
                 ) : (
                   <p className="pt-1 text-[12px] text-ink/50">Выберите город — покажем ориентир стоимости доставки из {SHOP.shipFrom}.</p>
                 )}
               </dl>
-              <p className="mt-3 text-[12px] leading-snug text-ink/55">
-                Оплата за товар — по СБП или картой (пришлём официальную ссылку от ИП после подтверждения).
-              </p>
-              <p className="mt-1.5 text-[12px] leading-snug text-ink/55">
-                Это расчёт по расстоянию от {SHOP.shipFrom}. Точную цену и срок до вашего ПВЗ подтвердим в чате перед оплатой.
-              </p>
+              {manual ? (
+                <p className="mt-3 rounded-xl bg-[#fdecee] px-3 py-2.5 text-[12px] leading-snug text-[#8f0f22]">
+                  Дальнее направление: точную стоимость доставки рассчитаем вручную. Отправьте заявку в мессенджер — оплата после расчёта.
+                </p>
+              ) : online ? (
+                <p className="mt-3 text-[12px] leading-snug text-ink/55">
+                  Оплата картой, через СБП или T-Pay на странице банка, электронный чек придёт на email. Доставка из {SHOP.shipFrom} оплачивается вместе с заказом.
+                </p>
+              ) : (
+                <>
+                  <p className="mt-3 text-[12px] leading-snug text-ink/55">
+                    Оплата за товар — по СБП или картой (пришлём официальную ссылку от ИП после подтверждения).
+                  </p>
+                  <p className="mt-1.5 text-[12px] leading-snug text-ink/55">
+                    Это расчёт по расстоянию от {SHOP.shipFrom}. Точную цену и срок до вашего ПВЗ подтвердим в чате перед оплатой.
+                  </p>
+                </>
+              )}
               </div>
+
+              <label className="mt-5 flex items-start gap-3 text-[12px] leading-snug text-ink/70">
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  onChange={(e) => setConsent(e.target.checked)}
+                  aria-invalid={errors.consent && !consent}
+                  className={`mt-0.5 h-5 w-5 shrink-0 accent-ink ${errors.consent && !consent ? 'outline outline-2 outline-red-500' : ''}`}
+                />
+                <span>
+                  Принимаю условия{' '}
+                  <a href={asset('oferta/')} target="_blank" rel="noopener" className="underline underline-offset-2">публичной оферты</a>{' '}
+                  и даю согласие на обработку персональных данных по{' '}
+                  <a href={asset('privacy/')} target="_blank" rel="noopener" className="underline underline-offset-2">политике конфиденциальности</a>
+                </span>
+              </label>
 
               <MarketplaceButtons />
             </div>
@@ -395,11 +492,32 @@ export function CartDrawer() {
                   {place && ship ? 'Итого (с доставкой)' : 'Итого (без доставки)'}
                   {discounted && <span className="ml-2 text-[11px] font-normal text-ink/50">скидка −{SHOP.discountPercent}% учтена</span>}
                 </p>
-                <p className="shrink-0 text-lg font-semibold tabular-nums">{place && ship ? `~${rub(grandTotal)}` : rub(total)}</p>
+                <p className="shrink-0 text-lg font-semibold tabular-nums">{place && ship ? `${approx}${rub(grandTotal)}` : rub(total)}</p>
               </div>
-              <button type="submit" className="mt-1.5 h-[42px] w-full rounded-full bg-ink text-[15px] font-medium text-paper transition-transform hover:scale-[1.02]">
-                Оформить заказ
+              {notice && <p role="alert" className="mt-1 text-[12px] leading-snug text-red-600">{notice}</p>}
+              <button
+                type="submit"
+                disabled={paying}
+                className="mt-1.5 h-[42px] w-full rounded-full bg-ink px-3 text-[14px] font-medium text-paper transition-transform hover:scale-[1.02] disabled:opacity-60"
+              >
+                {manual ? 'Отправить заявку на точный расчёт' : paying ? 'Переходим к оплате…' : 'Оплатить онлайн (Карта / СБП)'}
               </button>
+              {!manual && (
+                <>
+                  {PAYMENTS_ENABLED && (
+                    <p className="mt-1 text-center text-[10px] leading-tight text-ink/45">
+                      Для оплаты картой на сайте может потребоваться браузер с российскими сертификатами Минцифры (например, Яндекс Браузер) или оплата через СБП
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => sendToMessenger(e.currentTarget.form)}
+                    className="mt-1.5 h-8 w-full rounded-full border border-ink/25 px-3 text-[12px] transition-colors hover:bg-ink hover:text-paper"
+                  >
+                    Оформить через мессенджер без предоплаты
+                  </button>
+                </>
+              )}
             </div>
           </form>
         )}

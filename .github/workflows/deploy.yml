@@ -33,6 +33,8 @@ jobs:
           # Свой домен vakupoof.ru (корень сайта): basePath пустой, NEXT_PUBLIC_BASE_PATH не задаём.
           # Для сайта проекта на github.io/<repo>/ задавали бы: NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
           NEXT_TELEMETRY_DISABLED: 1
+          # Settings → Secrets and variables → Actions → Variables → PAYMENT_API_URL (адрес функции yandex-pay)
+          NEXT_PUBLIC_PAYMENT_API_URL: ${{ vars.PAYMENT_API_URL }}
 
       - name: Disable Jekyll
         run: touch out/.nojekyll

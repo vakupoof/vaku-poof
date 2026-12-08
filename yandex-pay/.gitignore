@@ -1,0 +1,6 @@
+# секреты и сборки не коммитим
+.env
+.env*
+*.env
+node_modules/
+*.zip

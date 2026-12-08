@@ -1,3 +1,5 @@
+import { asset } from '@/lib/asset';
+
 export function Footer() {
   return (
     <footer className="bg-ink text-paper">
@@ -16,6 +18,10 @@ export function Footer() {
             >
               Instagram @vaku_poof
             </a>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <a href={asset('oferta/')} className="text-paper/80 underline underline-offset-4 hover:text-lime">Публичная оферта</a>
+            <a href={asset('privacy/')} className="text-paper/80 underline underline-offset-4 hover:text-lime">Политика конфиденциальности</a>
           </div>
           {/* реквизиты — самый низ подвала, рядом с копирайтом */}
           <div className="mt-6 flex flex-col justify-between gap-2 border-t border-white/10 pt-5 text-[13px] leading-relaxed text-paper/70 md:flex-row md:items-baseline md:text-sm">
