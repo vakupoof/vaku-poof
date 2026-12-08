@@ -36,7 +36,7 @@ node yandex-pay/test.cjs
 ```
 
 ```powershell
-tar -a -c -f yandex-pay/function.zip -C yandex-pay index.js pricing.js package.json data
+tar -a -c -f yandex-pay/yandex-pay-deploy.zip -C yandex-pay index.js pricing.js package.json data
 ```
 
 Используйте именно `tar`: `Compress-Archive` в Windows PowerShell 5.1 портит пути внутри архива.
@@ -45,7 +45,7 @@ tar -a -c -f yandex-pay/function.zip -C yandex-pay index.js pricing.js package.j
 
 1. [Консоль Yandex Cloud](https://console.yandex.cloud) → ваш каталог → **Cloud Functions** → «Создать функцию», имя `vaku-pay`.
 2. Среда выполнения **Node.js** версии 20 или новее (какая доступна).
-3. Способ загрузки **ZIP-архив** → `yandex-pay/function.zip`.
+3. Способ загрузки **ZIP-архив** → `yandex-pay/yandex-pay-deploy.zip`.
 4. Точка входа: `index.handler`.
 5. **Таймаут: 30 секунд** (по умолчанию слишком мало). Память: 128 МБ.
 6. Переменные окружения:
@@ -80,6 +80,8 @@ Invoke-RestMethod -Method Put -Uri "https://enter.tochka.com/uapi/webhook/v1.0/$
 При ошибке посмотрите «Логи» функции.
 
 ## 6. Включение оплаты на сайте
+
+Адрес `https://functions.yandexcloud.net/d4eq1abqah5jn340m9oh` уже прописан в `.github/workflows/deploy.yml`. Переменная ниже нужна, только если адрес изменится.
 
 1. GitHub → репозиторий `vakupoof/vaku-poof` → Settings → Secrets and variables → Actions → вкладка **Variables** → «New repository variable».
 2. Имя `PAYMENT_API_URL`, значение: ссылка функции **без** `?action=webhook`.
