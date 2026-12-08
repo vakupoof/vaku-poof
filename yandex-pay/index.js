@@ -339,7 +339,7 @@ module.exports.handler = async (event) => {
   } catch (e) {
     if (e instanceof OrderError) return reply(400, { error: e.code, message: e.message });
     console.error('create payment failed:', safe(e));
-    return reply(502, { error: 'BANK', message: 'Банк не принял запрос. Оформите заказ через мессенджер.' });
+    return reply(502, { error: 'BANK', message: 'Банк не принял запрос. Попробуйте позже или напишите нам — контакты внизу страницы.' });
   }
 };
 

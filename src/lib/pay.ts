@@ -30,10 +30,10 @@ export async function requestPayment(payload: PaymentRequest): Promise<string> {
     });
     data = await res.json();
   } catch {
-    throw new Error('Не удалось связаться с банком. Попробуйте ещё раз или оформите через мессенджер.');
+    throw new Error('Не удалось связаться с банком. Проверьте интернет и попробуйте ещё раз.');
   }
   if (!data.paymentUrl?.startsWith('https://')) {
-    throw new Error(data.message || 'Оплата сейчас недоступна. Оформите заказ через мессенджер.');
+    throw new Error(data.message || 'Оплата сейчас недоступна. Попробуйте позже или напишите нам — контакты внизу страницы.');
   }
   return data.paymentUrl;
 }

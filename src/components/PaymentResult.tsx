@@ -25,7 +25,7 @@ export function PaymentResult() {
         <p className="mt-3 text-[15px] leading-relaxed text-ink/70">
           {result.ok
             ? 'Как только банк подтвердит оплату, электронный чек придёт на ваш email, а мы свяжемся с вами и отправим посылку.'
-            : 'Деньги не списаны или вернутся банком. Попробуйте ещё раз, выберите СБП или оформите заказ через мессенджер.'}
+            : 'Деньги не списаны или вернутся банком. Попробуйте ещё раз или выберите СБП. Если не получится, напишите нам — контакты внизу страницы.'}
         </p>
         {result.order && <p className="mt-3 font-mono text-[12px] text-ink/50">Номер заказа: {result.order}</p>}
         <button type="button" onClick={() => setResult(null)} className="mt-6 h-11 w-full rounded-full bg-ink text-[15px] font-medium text-paper">

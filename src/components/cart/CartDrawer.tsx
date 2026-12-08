@@ -68,7 +68,7 @@ function buildOrderText(p: {
     p.manual
       ? 'Дальнее направление: прошу рассчитать точную стоимость и срок доставки'
       : 'Точную цену и срок доставки подтвердим в чате перед оплатой',
-    'Заказ без предоплаты — через мессенджер',
+    'Оплата — после подтверждения стоимости',
   );
   return out.join('\n');
 }
@@ -200,7 +200,7 @@ export function CartDrawer() {
     return !bad && lines.length > 0 && !!place && !!ship;
   };
 
-  /** Заказ без предоплаты: копируем текст и показываем выбор мессенджера. */
+  /** Заявка в мессенджер: копируем текст и показываем выбор мессенджера. */
   const sendToMessenger = async (form: HTMLFormElement | null) => {
     if (!validate(form) || !place) return;
     const text = buildOrderText({
@@ -226,12 +226,9 @@ export function CartDrawer() {
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    if (manual) return sendToMessenger(form);
+    // мессенджер — только для дальних направлений (и если адрес функции оплаты не задан при сборке)
+    if (manual || !PAYMENTS_ENABLED) return sendToMessenger(form);
     if (!validate(form) || !place || paying) return;
-    if (!PAYMENTS_ENABLED) {
-      setNotice('Онлайн-оплата скоро заработает. Пока оформите заказ через мессенджер — без предоплаты.');
-      return;
-    }
     setPaying(true);
     try {
       const url = await requestPayment({
@@ -500,23 +497,12 @@ export function CartDrawer() {
                 disabled={paying}
                 className="mt-1.5 h-[42px] w-full rounded-full bg-ink px-3 text-[14px] font-medium text-paper transition-transform hover:scale-[1.02] disabled:opacity-60"
               >
-                {manual ? 'Отправить заявку на точный расчёт' : paying ? 'Переходим к оплате…' : 'Оплатить онлайн (Карта / СБП)'}
+                {manual ? 'Отправить заявку на точный расчёт' : !PAYMENTS_ENABLED ? 'Оформить заказ' : paying ? 'Переходим к оплате…' : 'Оплатить онлайн (Карта / СБП)'}
               </button>
-              {!manual && (
-                <>
-                  {PAYMENTS_ENABLED && (
-                    <p className="mt-1 text-center text-[10px] leading-tight text-ink/45">
-                      Для оплаты картой на сайте может потребоваться браузер с российскими сертификатами Минцифры (например, Яндекс Браузер) или оплата через СБП
-                    </p>
-                  )}
-                  <button
-                    type="button"
-                    onClick={(e) => sendToMessenger(e.currentTarget.form)}
-                    className="mt-1.5 h-8 w-full rounded-full border border-ink/25 px-3 text-[12px] transition-colors hover:bg-ink hover:text-paper"
-                  >
-                    Оформить через мессенджер без предоплаты
-                  </button>
-                </>
+              {online && (
+                <p className="mt-1 text-center text-[10px] leading-tight text-ink/45">
+                  Для оплаты картой на сайте может потребоваться браузер с российскими сертификатами Минцифры (например, Яндекс Браузер) или оплата через СБП
+                </p>
               )}
             </div>
           </form>
