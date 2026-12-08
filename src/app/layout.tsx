@@ -6,6 +6,7 @@ import '@fontsource/jetbrains-mono/500.css';
 import 'lenis/dist/lenis.css';
 import './globals.css';
 import { SmoothScroll } from '@/components/SmoothScroll';
+import { asset } from '@/lib/asset';
 
 /** Публичный адрес сайта (свой домен). Мессенджеры лучше всего читают абсолютные ссылки на превью. */
 const SITE_URL = 'https://vakupoof.ru/';
@@ -18,6 +19,14 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
+  icons: {
+    icon: [
+      { url: asset('favicon.ico'), sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: asset('favicon-32x32.png'), sizes: '32x32', type: 'image/png' },
+      { url: asset('favicon-120x120.png'), sizes: '120x120', type: 'image/png' },
+    ],
+    apple: [{ url: asset('apple-touch-icon.png'), sizes: '180x180' }],
+  },
   openGraph: {
     type: 'website',
     locale: 'ru_RU',
