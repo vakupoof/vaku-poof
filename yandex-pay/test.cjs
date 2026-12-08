@@ -157,6 +157,15 @@ const ok = (name) => {
   assert.strictEqual((await call(sign(hook), wh)).status, 200);
   ok('base64, тестовый webhook, неоплаченная операция, сбой Telegram — всегда 200');
 
+  delete process.env.SITE_URL;
+  for (const value of [undefined, '', 'vakupoof.ru', 'https://vakupoof.ru/', 'http://vakupoof.ru']) {
+    if (value === undefined) delete process.env.ALLOWED_ORIGIN;
+    else process.env.ALLOWED_ORIGIN = value;
+    const built = require('./index.js')._test.siteUrl();
+    assert.strictEqual(built, 'https://vakupoof.ru', `ALLOWED_ORIGIN=${value} → ${built}`);
+  }
+  ok('адрес возврата всегда полный https');
+
   console.log(`\nВсе проверки пройдены: ${passed}`);
 })().catch((e) => {
   console.error('\nПРОВАЛ:', e.message);

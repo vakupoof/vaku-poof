@@ -56,6 +56,7 @@ tar -a -c -f yandex-pay/yandex-pay-deploy.zip -C yandex-pay index.js pricing.js 
 | `TG_BOT_TOKEN` | токен из шага 2 |
 | `TG_ADMIN_CHAT_ID` | ваш chat id |
 | `ALLOWED_ORIGIN` | `https://vakupoof.ru` (без `/` в конце) |
+| `SITE_URL` | необязательно: куда возвращать после оплаты, по умолчанию как `ALLOWED_ORIGIN` |
 | `TOCHKA_CUSTOMER_CODE` | необязательно: функция получит сама |
 | `TOCHKA_MERCHANT_ID` | необязательно: укажите, если торговых точек несколько |
 | `PAYMENT_METHOD` | необязательно: признак расчёта в чеке, по умолчанию `full_payment` |

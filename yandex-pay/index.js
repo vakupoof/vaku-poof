@@ -13,6 +13,22 @@ const API = () => process.env.TOCHKA_API_BASE || 'https://enter.tochka.com/uapi'
 const PUBLIC_KEY_URL = 'https://enter.tochka.com/doc/openapi/static/keys/public';
 const WANTED_MODES = ['sbp', 'card', 'tinkoff'];
 
+/** Полный https-адрес из переменной окружения («vakupoof.ru», с «/» на конце или пусто — тоже годится). */
+function httpsOrigin(...values) {
+  for (const value of [...values, 'https://vakupoof.ru']) {
+    const host = String(value || '').trim().replace(/^["']|["']$/g, '').replace(/^https?:\/\//i, '');
+    if (!host) continue;
+    try {
+      const url = new URL(`https://${host}`);
+      if (url.hostname.includes('.')) return url.origin;
+    } catch {
+      /* пробуем следующий */
+    }
+  }
+}
+const siteUrl = () => httpsOrigin(process.env.SITE_URL, process.env.ALLOWED_ORIGIN);
+const allowedOrigin = () => httpsOrigin(process.env.ALLOWED_ORIGIN);
+
 const cache = {}; // живёт, пока «тёплый» экземпляр функции
 
 /* ---------- Точка.API ---------- */
@@ -120,7 +136,7 @@ async function createPayment(body) {
   const client = readClient(body);
   const code = await customerCode();
   const shop = await retailer(code);
-  const { orderId, body: payload } = buildPayment(order, client, code, shop, process.env.ALLOWED_ORIGIN);
+  const { orderId, body: payload } = buildPayment(order, client, code, shop, siteUrl());
   const { Data } = await tochka('/acquiring/v1.0/payments_with_receipt', { method: 'POST', body: JSON.stringify(payload) });
   console.log(JSON.stringify({ event: 'payment_created', orderId, operationId: Data.operationId, amount: payload.Data.amount }));
   return { paymentUrl: Data.paymentLink, orderId, amount: payload.Data.amount };
@@ -214,7 +230,7 @@ function reply(status, data) {
     statusCode: status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Access-Control-Allow-Origin': process.env.ALLOWED_ORIGIN || 'https://vakupoof.ru',
+      'Access-Control-Allow-Origin': allowedOrigin(),
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
       Vary: 'Origin',
@@ -246,8 +262,7 @@ module.exports.handler = async (event) => {
   if (raw.length > 20000) return reply(413, { error: 'TOO_LARGE', message: 'Слишком большой запрос' });
 
   const origin = event.headers?.Origin || event.headers?.origin;
-  const allowed = process.env.ALLOWED_ORIGIN || 'https://vakupoof.ru';
-  if (origin !== allowed) return reply(403, { error: 'ORIGIN', message: 'Запрос не с сайта магазина' });
+  if (origin !== allowedOrigin()) return reply(403, { error: 'ORIGIN', message: 'Запрос не с сайта магазина' });
   if (!process.env.TOCHKA_JWT) return reply(503, { error: 'NOT_CONFIGURED', message: 'Онлайн-оплата ещё не настроена' });
 
   let body;
@@ -265,4 +280,4 @@ module.exports.handler = async (event) => {
   }
 };
 
-module.exports._test = { cache, buildPayment, paidMessage };
+module.exports._test = { cache, buildPayment, paidMessage, siteUrl };
