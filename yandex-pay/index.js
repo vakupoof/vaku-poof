@@ -171,10 +171,18 @@ async function notify(text) {
   if (!res.ok) throw new Error(`Telegram HTTP ${res.status}`);
 }
 
+/** Настоящее уведомление Точки — всегда JWT. Всё остальное — проверка доступности адреса. */
+const looksLikeJwt = (text) => /^[\w-]+\.[\w-]+\.[\w-]*$/.test(text);
+
 async function webhook(rawBody) {
+  const token = rawBody.trim().replace(/^"|"$/g, '');
+  // в логах только размер и вид запроса, без содержимого
+  console.log(JSON.stringify({ event: 'webhook', length: rawBody.length, jwt: looksLikeJwt(token) }));
+  if (!looksLikeJwt(token)) return { status: 200, data: { ok: true } };
+
   let hook;
   try {
-    hook = await verifyJwt(rawBody);
+    hook = await verifyJwt(token);
   } catch (e) {
     console.warn('webhook отклонён:', e.message);
     return { status: 401, data: { error: 'bad signature' } };
@@ -222,11 +230,14 @@ function reply(status, data) {
 
 module.exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return reply(204, {});
+  const isWebhook = event.queryStringParameters?.action === 'webhook';
+  // проверка доступности адреса: отвечаем 200 и ничего не делаем
+  if (isWebhook && (event.httpMethod === 'GET' || event.httpMethod === 'HEAD')) return reply(200, { ok: true });
   if (event.httpMethod !== 'POST') return reply(405, { error: 'METHOD', message: 'Только POST' });
   const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : event.body || '';
   if (raw.length > 20000) return reply(413, { error: 'TOO_LARGE', message: 'Слишком большой запрос' });
 
-  if (event.queryStringParameters?.action === 'webhook') {
+  if (isWebhook) {
     const { status, data } = await webhook(raw);
     return reply(status, data);
   }

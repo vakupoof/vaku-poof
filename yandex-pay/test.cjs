@@ -126,9 +126,18 @@ const ok = (name) => {
 
   const forged = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
   assert.strictEqual((await call(sign(hook, forged), wh)).status, 401);
-  assert.strictEqual((await call(JSON.stringify(hook), wh)).status, 401);
   assert.strictEqual(sent.tg.length, 0);
   ok('поддельный webhook отклонён, в Telegram ничего не ушло');
+
+  // проверка доступности адреса при регистрации
+  for (const probe of ['', '{}', 'test', JSON.stringify(hook)]) {
+    assert.strictEqual((await call(probe, wh)).status, 200);
+  }
+  for (const httpMethod of ['GET', 'HEAD']) {
+    assert.strictEqual((await call('', { ...wh, httpMethod })).status, 200);
+  }
+  assert.strictEqual(sent.tg.length, 0);
+  ok('пробные запросы к webhook → 200 без сообщения в Telegram');
 
   assert.strictEqual((await call(sign(hook), wh)).status, 200);
   const text = sent.tg[0].text;
