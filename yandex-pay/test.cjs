@@ -66,7 +66,8 @@ const ok = (name) => {
 
   // 4) обработчик целиком с поддельным банком
   const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
-  const sent = { bank: null, tg: [] };
+  const sent = { bank: null, tg: [], max: [] };
+  let maxFails = false;
   let opStatus = 'APPROVED';
   let tgFails = false;
   global.fetch = async (url, init = {}) => {
@@ -90,8 +91,15 @@ const ok = (name) => {
     }
     throw new Error('неожиданный запрос ' + url);
   };
-  Object.assign(process.env, { TOCHKA_JWT: 'test', TG_BOT_TOKEN: 'test', TG_ADMIN_CHAT_ID: '1', ALLOWED_ORIGIN: 'https://vakupoof.ru' });
-  const { handler } = require('./index');
+  Object.assign(process.env, { TOCHKA_JWT: 'test', TG_BOT_TOKEN: 'test', TG_ADMIN_CHAT_ID: '1', ALLOWED_ORIGIN: 'https://vakupoof.ru', MAX_BOT_TOKEN: 'max-test', MAX_ADMIN_USER_ID: '42' });
+  const { handler, _test } = require('./index');
+  _test.transport.postToMax = async (url, headers, body) => {
+    assert.strictEqual(url, 'https://platform-api2.max.ru/messages?user_id=42');
+    assert.strictEqual(headers.Authorization, 'max-test');
+    if (maxFails) return { status: 500, text: 'fail' };
+    sent.max.push(JSON.parse(body));
+    return { status: 200, text: '{}' };
+  };
   const call = async (body, extra = {}) => {
     const r = await handler({ httpMethod: 'POST', headers: { Origin: 'https://vakupoof.ru' }, body, ...extra });
     return { status: r.statusCode, data: JSON.parse(r.body) };
@@ -126,8 +134,8 @@ const ok = (name) => {
 
   const forged = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
   assert.strictEqual((await call(sign(hook, forged), wh)).status, 200);
-  assert.strictEqual(sent.tg.length, 0);
-  ok('поддельный webhook отклонён, в Telegram ничего не ушло');
+  assert.strictEqual(sent.tg.length + sent.max.length, 0);
+  ok('поддельный webhook отклонён, ничего не отправлено');
 
   // проверка доступности адреса при регистрации
   for (const probe of ['', '{}', 'test', JSON.stringify(hook)]) {
@@ -136,15 +144,16 @@ const ok = (name) => {
   for (const httpMethod of ['GET', 'HEAD']) {
     assert.strictEqual((await call('', { ...wh, httpMethod })).status, 200);
   }
-  assert.strictEqual(sent.tg.length, 0);
-  ok('пробные запросы к webhook → 200 без сообщения в Telegram');
+  assert.strictEqual(sent.tg.length + sent.max.length, 0);
+  ok('пробные запросы к webhook → 200 без сообщений');
 
   assert.strictEqual((await call(sign(hook), wh)).status, 200);
-  const text = sent.tg[0].text;
+  const text = sent.max[0].text;
+  assert.strictEqual(sent.tg[0].text, text);
   for (const piece of ['✅ ОПЛАЧЕНО!', 'Иванов Иван Иванович', '+79990000000', 'a@example.com', 'Яндекс Доставка', 'ул. Ленина 15', 'Model M']) {
     assert.ok(text.includes(piece), 'в сообщении нет: ' + piece);
   }
-  ok('оплата → сообщение в Telegram со всеми данными');
+  ok('оплата → сообщение в MAX (и дубль в Telegram) со всеми данными');
 
   assert.strictEqual((await call(Buffer.from(sign(hook)).toString('base64'), { ...wh, isBase64Encoded: true })).status, 200);
   assert.strictEqual((await call(sign({ ...hook, operationId: 'unknown' }), wh)).status, 200);
@@ -155,7 +164,15 @@ const ok = (name) => {
   opStatus = 'APPROVED';
   tgFails = true;
   assert.strictEqual((await call(sign(hook), wh)).status, 200);
-  ok('base64, тестовый webhook, неоплаченная операция, сбой Telegram — всегда 200');
+  const had = sent.max.length;
+  assert.strictEqual((await call(sign(hook), wh)).status, 200);
+  assert.strictEqual(sent.max.length, had + 1); // Telegram лежит — MAX доставлен
+  maxFails = true;
+  assert.strictEqual((await call(sign(hook), wh)).status, 200);
+  ok('base64, тестовый webhook, неоплаченная операция, сбой Telegram и MAX — всегда 200');
+
+  assert.strictEqual(_test.safe(new Error('x a@b.ru +79990000000')), 'x [email] [номер]');
+  ok('в логах нет email и телефонов');
 
   delete process.env.SITE_URL;
   for (const value of [undefined, '', 'vakupoof.ru', 'https://vakupoof.ru/', 'http://vakupoof.ru']) {

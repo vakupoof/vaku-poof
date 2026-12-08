@@ -2,11 +2,15 @@
  * Vaku Poof — оплата через Точка Банк (интернет-эквайринг + чеки 54-ФЗ). Yandex Cloud Functions, Node.js 20.
  *
  *   POST <url>                    — создать ссылку на оплату (вызывает сайт);
- *   POST <url>?action=webhook     — уведомление Точки об оплате → сообщение в Telegram.
+ *   POST <url>?action=webhook     — уведомление Точки об оплате → сообщение в MAX (и дубль в Telegram).
  *
  * Секреты только в переменных окружения функции (см. README.md). В коде их нет и быть не должно.
  */
 const crypto = require('crypto');
+const fs = require('fs');
+const https = require('https');
+const path = require('path');
+const tls = require('tls');
 const { priceOrder, OrderError } = require('./pricing');
 
 const API = () => process.env.TOCHKA_API_BASE || 'https://enter.tochka.com/uapi';
@@ -176,15 +180,83 @@ function paidMessage(op, hook) {
   ].join('\n');
 }
 
-async function notify(text) {
+/** Текст ошибки для лога: без email и телефонов, коротко. */
+const safe = (e) =>
+  String(e?.message || e)
+    .replace(/[^\s"'<>]+@[^\s"'<>]+/g, '[email]')
+    .replace(/\+?\d{10,}/g, '[номер]')
+    .slice(0, 300);
+
+const log = (event, data = {}) => console.log(JSON.stringify({ event, ...data }));
+
+/**
+ * POST в MAX. Сертификат platform-api2.max.ru выдан УЦ Минцифры, которого нет в стандартном
+ * наборе Node: доверяем ему только в этом запросе (certs/russian-trusted-root.pem).
+ */
+let maxCa;
+function postToMax(url, headers, body) {
+  maxCa ||= [...tls.rootCertificates, fs.readFileSync(path.join(__dirname, 'certs', 'russian-trusted-root.pem'), 'utf8')];
+  return new Promise((resolve, reject) => {
+    const req = https.request(url, { method: 'POST', headers, ca: maxCa, signal: AbortSignal.timeout(6000) }, (res) => {
+      let text = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk) => (text += chunk));
+      res.on('end', () => resolve({ status: res.statusCode, text }));
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
+}
+const transport = { postToMax };
+
+async function sendMax(text) {
+  const { MAX_BOT_TOKEN, MAX_ADMIN_USER_ID } = process.env;
+  if (!MAX_BOT_TOKEN || !MAX_ADMIN_USER_ID) throw new Error('не заданы MAX_BOT_TOKEN / MAX_ADMIN_USER_ID');
+  const url = `https://platform-api2.max.ru/messages?user_id=${encodeURIComponent(MAX_ADMIN_USER_ID.trim())}`;
+  const body = JSON.stringify({ text: text.slice(0, 4000) });
+  const res = await transport.postToMax(url, { Authorization: MAX_BOT_TOKEN.trim(), 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) }, body);
+  if (res.status !== 200) throw new Error(`MAX HTTP ${res.status}: ${res.text}`);
+}
+
+/** Необязательный дубль: из российского облака Telegram часто недоступен, поэтому ждём недолго. */
+async function sendTelegram(text) {
   const base = process.env.TG_API_BASE || 'https://api.telegram.org';
   const res = await fetch(`${base}/bot${process.env.TG_BOT_TOKEN}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ chat_id: process.env.TG_ADMIN_CHAT_ID, text: text.slice(0, 4000), disable_web_page_preview: true }),
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(2500),
   });
   if (!res.ok) throw new Error(`Telegram HTTP ${res.status}`);
+}
+
+/** Банк повторять не будет (мы отвечаем 200), поэтому MAX пробуем дважды. */
+async function notify(text, orderId) {
+  const max = async () => {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        await sendMax(text);
+        log('notified', { channel: 'max', orderId });
+        return true;
+      } catch (e) {
+        log('notify_failed', { channel: 'max', orderId, attempt, error: safe(e) });
+      }
+    }
+    return false;
+  };
+  const telegram = async () => {
+    if (!process.env.TG_BOT_TOKEN || !process.env.TG_ADMIN_CHAT_ID) return false;
+    try {
+      await sendTelegram(text);
+      log('notified', { channel: 'telegram', orderId });
+      return true;
+    } catch (e) {
+      log('notify_failed', { channel: 'telegram', orderId, error: safe(e) });
+      return false;
+    }
+  };
+  const sent = await Promise.all([max(), telegram()]);
+  if (!sent.includes(true)) console.error(`ОПЛАЧЕНО, НО УВЕДОМЛЕНИЕ НЕ ОТПРАВЛЕНО: заказ ${orderId}`);
 }
 
 /**
@@ -196,7 +268,7 @@ async function webhook(rawBody) {
   try {
     hook = await verifyJwt(rawBody.trim().replace(/^"|"$/g, ''));
   } catch (e) {
-    console.log('webhook пропущен:', e.message);
+    log('webhook_skipped', { error: safe(e) });
     return;
   }
   if (hook.webhookType !== 'acquiringInternetPayment' || hook.status !== 'APPROVED') return;
@@ -207,20 +279,14 @@ async function webhook(rawBody) {
     const { Data } = await tochka(`/acquiring/v1.0/payments/${encodeURIComponent(hook.operationId)}`);
     op = Data.Operation[0];
   } catch (e) {
-    console.error('не удалось получить операцию', hook.operationId, e.message);
+    log('operation_lookup_failed', { operationId: hook.operationId, error: safe(e) });
     return;
   }
   if (!op || op.status !== 'APPROVED') return;
 
-  // банк повторять не будет (мы отвечаем 200), поэтому повторяем сами
-  for (let attempt = 1; attempt <= 2; attempt++) {
-    try {
-      await notify(paidMessage(op, hook));
-      return;
-    } catch (e) {
-      console.error(`ОПЛАЧЕНО, НО TELEGRAM НЕ ОТПРАВЛЕН (попытка ${attempt}): заказ ${op.paymentLinkId}, операция ${hook.operationId}:`, e.message);
-    }
-  }
+  const orderId = op.paymentLinkId || hook.operationId;
+  log('paid_confirmed', { orderId, operationId: hook.operationId });
+  await notify(paidMessage(op, hook), orderId);
 }
 
 /* ---------- Точка входа ---------- */
@@ -242,17 +308,14 @@ function reply(status, data) {
 module.exports.handler = async (event) => {
   const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : event.body || '';
   const query = event.queryStringParameters || {};
-  console.log(JSON.stringify({ event: 'request', method: event.httpMethod, query, bytes: raw.length }));
 
   // webhook: любой метод и любое тело — всегда 200
   if (query.action === 'webhook') {
-    const headers = { ...event.headers };
-    delete headers.Authorization;
-    console.log(JSON.stringify({ event: 'webhook', headers, body: raw.slice(0, 4000) }));
+    log('webhook', { method: event.httpMethod, bytes: raw.length });
     try {
       if (event.httpMethod === 'POST' && raw.length <= 20000) await webhook(raw);
     } catch (e) {
-      console.error('webhook: ошибка обработки', e.message);
+      log('webhook_error', { error: safe(e) });
     }
     return reply(200, { ok: true });
   }
@@ -275,9 +338,9 @@ module.exports.handler = async (event) => {
     return reply(200, await createPayment(body));
   } catch (e) {
     if (e instanceof OrderError) return reply(400, { error: e.code, message: e.message });
-    console.error('create payment failed:', e.message);
+    console.error('create payment failed:', safe(e));
     return reply(502, { error: 'BANK', message: 'Банк не принял запрос. Оформите заказ через мессенджер.' });
   }
 };
 
-module.exports._test = { cache, buildPayment, paidMessage, siteUrl };
+module.exports._test = { cache, buildPayment, paidMessage, siteUrl, transport, safe };

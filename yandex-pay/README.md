@@ -23,6 +23,17 @@
 2. Напишите своему боту любое сообщение.
 3. Откройте в браузере `https://api.telegram.org/bot<ТОКЕН>/getUpdates` и найдите `"chat":{"id":...}`. Это `TG_ADMIN_CHAT_ID`.
 
+### Уведомления в MAX (основной канал)
+
+Telegram из российского облака обычно недоступен, поэтому `TG_BOT_TOKEN` и `TG_ADMIN_CHAT_ID` необязательны (дубль).
+Чтобы узнать `MAX_ADMIN_USER_ID`: запустите команду, вставьте токен и, пока она ждёт, напишите что-нибудь боту `id540128009310_bot` в MAX.
+
+```powershell
+$s = Read-Host 'MAX_BOT_TOKEN' -AsSecureString; $t = [Net.NetworkCredential]::new('', $s).Password.Trim(); [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; try { $r = Invoke-RestMethod -Uri 'https://platform-api2.max.ru/updates?timeout=60' -Headers @{ Authorization = $t }; $ids = $r.updates | ForEach-Object { if ($_.user) { $_.user } else { $_.message.sender } } | Where-Object { $_.user_id }; if ($ids) { $ids | ForEach-Object { 'MAX_ADMIN_USER_ID = {0}   ({1} {2})' -f $_.user_id, $_.first_name, $_.name } } else { 'Событий нет: запустите ещё раз и напишите боту, пока команда ждёт' } } catch { $_.Exception.Message; $_.ErrorDetails.Message }; Remove-Variable s, t
+```
+
+Сертификат `certs/russian-trusted-root.pem` (корневой УЦ Минцифры) нужен для связи с `platform-api2.max.ru`; он входит в архив.
+
 ## 3. Архив с функцией
 
 В PowerShell из корня проекта:
@@ -36,7 +47,7 @@ node yandex-pay/test.cjs
 ```
 
 ```powershell
-tar -a -c -f yandex-pay/yandex-pay-deploy.zip -C yandex-pay index.js pricing.js package.json data
+tar -a -c -f yandex-pay/yandex-pay-deploy.zip -C yandex-pay index.js pricing.js package.json data certs
 ```
 
 Используйте именно `tar`: `Compress-Archive` в Windows PowerShell 5.1 портит пути внутри архива.
@@ -55,6 +66,8 @@ tar -a -c -f yandex-pay/yandex-pay-deploy.zip -C yandex-pay index.js pricing.js 
 | `TOCHKA_JWT` | ключ из шага 1 |
 | `TG_BOT_TOKEN` | токен из шага 2 |
 | `TG_ADMIN_CHAT_ID` | ваш chat id |
+| `MAX_BOT_TOKEN` | токен бота MAX: уведомления об оплате |
+| `MAX_ADMIN_USER_ID` | ваш числовой id в MAX (как узнать — ниже) |
 | `ALLOWED_ORIGIN` | `https://vakupoof.ru` (без `/` в конце) |
 | `SITE_URL` | необязательно: куда возвращать после оплаты, по умолчанию как `ALLOWED_ORIGIN` |
 | `TOCHKA_CUSTOMER_CODE` | необязательно: функция получит сама |
@@ -104,7 +117,7 @@ Invoke-RestMethod -Method Put -Uri "https://enter.tochka.com/uapi/webhook/v1.0/$
 | «Онлайн-оплата ещё не настроена» | не задан `TOCHKA_JWT` |
 | «Банк не принял запрос» | см. логи функции: там ответ Точки (права ключа, торговая точка, «Чеки») |
 | «Цена изменилась» | цены или тарифы на сайте и в функции разошлись: повторите шаг 3 и загрузите новую версию |
-| Оплата прошла, сообщения нет | Telegram может быть недоступен из облака. Платёж виден в Точке, в логах функции — строка «ОПЛАЧЕНО, НО TELEGRAM НЕ ОТПРАВЛЕН». Можно задать `TG_API_BASE` (адрес своего прокси к Bot API) |
+| Оплата прошла, сообщения нет | Telegram может быть недоступен из облака. Платёж виден в Точке, в логах функции — строка «ОПЛАЧЕНО, НО УВЕДОМЛЕНИЕ НЕ ОТПРАВЛЕНО». Можно задать `TG_API_BASE` (адрес своего прокси к Bot API) |
 
 ## После изменения цен, тарифов или наличия
 
