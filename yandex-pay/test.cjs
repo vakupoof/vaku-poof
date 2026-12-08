@@ -125,7 +125,7 @@ const ok = (name) => {
   const wh = { queryStringParameters: { action: 'webhook' }, headers: {} };
 
   const forged = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
-  assert.strictEqual((await call(sign(hook, forged), wh)).status, 401);
+  assert.strictEqual((await call(sign(hook, forged), wh)).status, 200);
   assert.strictEqual(sent.tg.length, 0);
   ok('поддельный webhook отклонён, в Telegram ничего не ушло');
 
@@ -154,8 +154,8 @@ const ok = (name) => {
   assert.strictEqual(sent.tg.length, before);
   opStatus = 'APPROVED';
   tgFails = true;
-  assert.strictEqual((await call(sign(hook), wh)).status, 500);
-  ok('base64, тестовый webhook, неоплаченная операция, сбой Telegram (→ повтор банка)');
+  assert.strictEqual((await call(sign(hook), wh)).status, 200);
+  ok('base64, тестовый webhook, неоплаченная операция, сбой Telegram — всегда 200');
 
   console.log(`\nВсе проверки пройдены: ${passed}`);
 })().catch((e) => {

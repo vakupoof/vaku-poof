@@ -171,23 +171,19 @@ async function notify(text) {
   if (!res.ok) throw new Error(`Telegram HTTP ${res.status}`);
 }
 
-/** Настоящее уведомление Точки — всегда JWT. Всё остальное — проверка доступности адреса. */
-const looksLikeJwt = (text) => /^[\w-]+\.[\w-]+\.[\w-]*$/.test(text);
-
+/**
+ * Отвечаем банку всегда 200 (иначе он не регистрирует адрес). Защита — не в коде ответа:
+ * сообщение уходит, только если подпись верна и сам банк подтвердил оплату (APPROVED).
+ */
 async function webhook(rawBody) {
-  const token = rawBody.trim().replace(/^"|"$/g, '');
-  // в логах только размер и вид запроса, без содержимого
-  console.log(JSON.stringify({ event: 'webhook', length: rawBody.length, jwt: looksLikeJwt(token) }));
-  if (!looksLikeJwt(token)) return { status: 200, data: { ok: true } };
-
   let hook;
   try {
-    hook = await verifyJwt(token);
+    hook = await verifyJwt(rawBody.trim().replace(/^"|"$/g, ''));
   } catch (e) {
-    console.warn('webhook отклонён:', e.message);
-    return { status: 401, data: { error: 'bad signature' } };
+    console.log('webhook пропущен:', e.message);
+    return;
   }
-  if (hook.webhookType !== 'acquiringInternetPayment' || hook.status !== 'APPROVED') return { status: 200, data: { ignored: true } };
+  if (hook.webhookType !== 'acquiringInternetPayment' || hook.status !== 'APPROVED') return;
 
   // источник правды — сама операция в банке
   let op;
@@ -196,20 +192,19 @@ async function webhook(rawBody) {
     op = Data.Operation[0];
   } catch (e) {
     console.error('не удалось получить операцию', hook.operationId, e.message);
-    // тестовый webhook при регистрации приходит с несуществующей операцией — отвечаем 200
-    if (/HTTP (400|404)/.test(e.message)) return { status: 200, data: { ignored: 'unknown operation' } };
-    return { status: 500, data: { error: 'retry' } };
+    return;
   }
-  if (!op || op.status !== 'APPROVED') return { status: 200, data: { ignored: 'not approved' } };
+  if (!op || op.status !== 'APPROVED') return;
 
-  try {
-    await notify(paidMessage(op, hook));
-  } catch (e) {
-    // не-200 → Точка повторит уведомление (до 30 раз с шагом 10 с)
-    console.error('Telegram не отправлен, заказ', op.paymentLinkId, hook.operationId, e.message);
-    return { status: 500, data: { error: 'notify failed' } };
+  // банк повторять не будет (мы отвечаем 200), поэтому повторяем сами
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      await notify(paidMessage(op, hook));
+      return;
+    } catch (e) {
+      console.error(`ОПЛАЧЕНО, НО TELEGRAM НЕ ОТПРАВЛЕН (попытка ${attempt}): заказ ${op.paymentLinkId}, операция ${hook.operationId}:`, e.message);
+    }
   }
-  return { status: 200, data: { ok: true } };
 }
 
 /* ---------- Точка входа ---------- */
@@ -229,18 +224,26 @@ function reply(status, data) {
 }
 
 module.exports.handler = async (event) => {
-  if (event.httpMethod === 'OPTIONS') return reply(204, {});
-  const isWebhook = event.queryStringParameters?.action === 'webhook';
-  // проверка доступности адреса: отвечаем 200 и ничего не делаем
-  if (isWebhook && (event.httpMethod === 'GET' || event.httpMethod === 'HEAD')) return reply(200, { ok: true });
-  if (event.httpMethod !== 'POST') return reply(405, { error: 'METHOD', message: 'Только POST' });
   const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : event.body || '';
-  if (raw.length > 20000) return reply(413, { error: 'TOO_LARGE', message: 'Слишком большой запрос' });
+  const query = event.queryStringParameters || {};
+  console.log(JSON.stringify({ event: 'request', method: event.httpMethod, query, bytes: raw.length }));
 
-  if (isWebhook) {
-    const { status, data } = await webhook(raw);
-    return reply(status, data);
+  // webhook: любой метод и любое тело — всегда 200
+  if (query.action === 'webhook') {
+    const headers = { ...event.headers };
+    delete headers.Authorization;
+    console.log(JSON.stringify({ event: 'webhook', headers, body: raw.slice(0, 4000) }));
+    try {
+      if (event.httpMethod === 'POST' && raw.length <= 20000) await webhook(raw);
+    } catch (e) {
+      console.error('webhook: ошибка обработки', e.message);
+    }
+    return reply(200, { ok: true });
   }
+
+  if (event.httpMethod === 'OPTIONS') return reply(204, {});
+  if (event.httpMethod !== 'POST') return reply(405, { error: 'METHOD', message: 'Только POST' });
+  if (raw.length > 20000) return reply(413, { error: 'TOO_LARGE', message: 'Слишком большой запрос' });
 
   const origin = event.headers?.Origin || event.headers?.origin;
   const allowed = process.env.ALLOWED_ORIGIN || 'https://vakupoof.ru';
