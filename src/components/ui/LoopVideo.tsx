@@ -14,8 +14,11 @@ export function LoopVideo({
   className,
   priority,
   onTime,
+  dir = 'video',
 }: {
   name: string;
+  /** Папка внутри public/ (по умолчанию video). */
+  dir?: string;
   label: string;
   className?: string;
   /** Первый экран: грузить сразу, не ждать появления в зоне видимости. */
@@ -90,13 +93,13 @@ export function LoopVideo({
       autoPlay={!reduced}
       controls={reduced}
       preload={reduced ? 'metadata' : 'none'}
-      poster={asset(`video/${name}-poster.webp`)}
+      poster={asset(`${dir}/${name}-poster.webp`)}
       aria-label={label}
     >
       {load && (
         <>
-          <source src={asset(`video/${name}.webm`)} type="video/webm" />
-          <source src={asset(`video/${name}.mp4`)} type="video/mp4" />
+          <source src={asset(`${dir}/${name}.webm`)} type="video/webm" />
+          <source src={asset(`${dir}/${name}.mp4`)} type="video/mp4" />
         </>
       )}
     </video>

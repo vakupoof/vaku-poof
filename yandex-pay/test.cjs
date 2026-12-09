@@ -9,6 +9,7 @@ const path = require('path');
 const { build, load } = require('./sync.cjs');
 
 let passed = 0;
+const siteWeight = (site, its) => site.parcelWeightG(its);
 const ok = (name) => {
   passed++;
   console.log('  ✓', name);
@@ -57,6 +58,28 @@ const ok = (name) => {
   ok('скидка 5% от 2 шт. и итог считаются на сервере');
   assert.strictEqual(server.priceOrder({ ...good, items: [items[0]], shippingPrice: server.shippingPrice(mPlace, 300, 'yandex') }).lines[0].unitKop, 220000);
   ok('на 1 сумку скидки нет');
+  // пуфы: скидка 5% от 2 шт. отдельно от сумок; корзина сайта и сервер считают одинаково
+  const cart = load('lib/cart.ts');
+  const wOf = (its) => its.reduce((w, i) => w + i.qty * { 'model-s': 200, 'model-m': 250, pouf: 1000 }[i.productId], 100);
+  const combos = {
+    '1 пуф': [{ productId: 'pouf', colorId: 'chocolate', qty: 1 }],
+    '2 пуфа': [{ productId: 'pouf', colorId: 'chocolate', qty: 1 }, { productId: 'pouf', colorId: 'cognac', qty: 1 }],
+    '3 пуфа в одной позиции': [{ productId: 'pouf', colorId: 'black', qty: 3 }],
+    'сумка + пуф': [items[0], { productId: 'pouf', colorId: 'black', qty: 1 }],
+    '2 сумки + 1 пуф': [...items, { productId: 'pouf', colorId: 'black', qty: 1 }],
+    '2 сумки + 2 пуфа': [...items, { productId: 'pouf', colorId: 'cognac', qty: 2 }],
+    '1 сумка + 2 пуфа': [items[0], { productId: 'pouf', colorId: 'chocolate', qty: 2 }],
+  };
+  const expectedGoods = { '1 пуф': 1800, '2 пуфа': 3420, '3 пуфа в одной позиции': 5130, 'сумка + пуф': 2200 + 1800, '2 сумки + 1 пуф': 2090 + 2375 + 1800, '2 сумки + 2 пуфа': 2090 + 2375 + 3420, '1 сумка + 2 пуфа': 2200 + 3420 };
+  for (const [name, its] of Object.entries(combos)) {
+    const ship2 = server.shippingPrice(mPlace, wOf(its), 'yandex');
+    const o = server.priceOrder({ ...good, items: its, shippingPrice: ship2 });
+    assert.strictEqual(o.totalKop, (expectedGoods[name] + ship2) * 100, name);
+    assert.strictEqual(cart.computeTotals(its).total, expectedGoods[name], `сайт: ${name}`);
+    assert.strictEqual(siteWeight(site, its), wOf(its), `вес: ${name}`);
+  }
+  assert.ok(server.priceOrder({ ...good, items: combos['2 пуфа'], shippingPrice: server.shippingPrice(mPlace, wOf(combos['2 пуфа']), 'yandex') }).lines.every((l) => l.unitKop === 171000));
+  ok('пуфы: скидка 5% от 2 шт. отдельно от сумок, сайт = сервер, вес посылки');
   assert.throws(() => server.priceOrder({ ...good, shippingPrice: 1 }), { code: 'PRICE_CHANGED' });
   assert.throws(() => server.priceOrder({ ...good, items: [{ productId: 'model-s', colorId: 'grey', qty: 1 }] }), { code: 'BAD_ITEMS' });
   assert.throws(() => server.priceOrder({ ...good, items: [{ ...items[0], qty: -1 }] }), { code: 'BAD_ITEMS' });

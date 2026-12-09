@@ -4,7 +4,10 @@
  * Цены — в src/config/pricing.ts.
  */
 
-export type ColorId = 'black' | 'khaki' | 'grey';
+export type ColorId = 'black' | 'khaki' | 'grey' | 'chocolate' | 'cognac';
+
+/** Тип товара: скидка −5% «от 2 шт.» считается отдельно для сумок и для пуфов. */
+export type ProductCategory = 'bag' | 'pouf';
 
 export interface ProductColor {
   id: ColorId;
@@ -24,7 +27,8 @@ export interface ProductMedia {
 }
 
 export interface Product {
-  id: 'model-s' | 'model-m';
+  id: 'model-s' | 'model-m' | 'pouf';
+  category: ProductCategory;
   name: string;
   volumeL: number | null;
   status: 'available' | 'soon' | 'placeholder';
@@ -35,16 +39,38 @@ export interface Product {
 
 const S = 'images/model-s';
 const M = 'images/model-m';
+const P = 'images/pouf';
 
 export const SWATCH: Record<ColorId, string> = {
   black: '#1c1d1f',
   khaki: '#a8895a',
   grey: '#7b7d80',
+  chocolate: '#4a2c1e',
+  cognac: '#b5602a',
 };
+
+/** Кадры пуфа цвета + общие кадры (студия, гостиная, балкон). */
+function poufPhotos(color: string): string[] {
+  return [`${P}/${color}/pouf-${color}-01`, `${P}/${color}/pouf-${color}-02`, `${P}/common/pouf-common-01`, `${P}/common/pouf-common-02`, `${P}/common/pouf-common-03`];
+}
+
+/** Характеристики пуфа-органайзера (даны владельцем; больше ничего не придумываем). */
+export const POUF_SPECS = {
+  volumeL: 120,
+  size: '50 × 50 × 45 см',
+  heightCm: 45,
+  maxLoadKg: 130,
+  material: 'износостойкая мебельная экокожа',
+  folded: '24 × 19 × 12 см',
+  foldedWeight: '1 кг',
+  kit: 'чехол-органайзер без наполнителя',
+  fill: 'одеялами, подушками, одеждой, игрушками',
+} as const;
 
 export const products: Product[] = [
   {
     id: 'model-s',
+    category: 'bag',
     name: 'Model S',
     volumeL: 20,
     status: 'available',
@@ -78,6 +104,7 @@ export const products: Product[] = [
   },
   {
     id: 'model-m',
+    category: 'bag',
     name: 'Model M',
     volumeL: 35,
     status: 'available',
@@ -95,7 +122,26 @@ export const products: Product[] = [
       },
     ],
   },
+  {
+    id: 'pouf',
+    category: 'pouf',
+    name: 'Пуф-органайзер',
+    volumeL: 120,
+    status: 'available',
+    tagline: 'Пуф для интерьера и хранения из мебельной экокожи.',
+    // кадры 3:4 (896×1200); первые два — чистые кадры цвета, дальше общие. Инфографики на сайт не берём.
+    media: { widths: [800, 896], ratio: [3, 4], imgClass: 'object-cover' },
+    colors: [
+      { id: 'chocolate', name: 'Шоколадный', swatch: SWATCH.chocolate, inStock: true, photos: poufPhotos('chocolate') },
+      { id: 'black', name: 'Чёрный', swatch: SWATCH.black, inStock: true, photos: poufPhotos('black') },
+      { id: 'cognac', name: 'Коньячный', swatch: SWATCH.cognac, inStock: true, photos: poufPhotos('cognac') },
+    ],
+  },
 ];
+
+/** Каталог по типам: на главной — только вакуумные сумки, пуфы — на /pouf. */
+export const bags = products.filter((p) => p.category === 'bag');
+export const pouf = products.find((p) => p.id === 'pouf')!;
 
 /**
  * Сравнение Model S и Model M (только отличающиеся параметры). Данные подтверждены владельцем:

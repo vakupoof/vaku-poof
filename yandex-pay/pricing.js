@@ -78,13 +78,16 @@ function priceOrder(body) {
     const qty = Number(i?.qty);
     if (!p || !color || !Number.isInteger(qty) || qty < 1 || qty > 20) throw new OrderError('BAD_ITEMS', 'Неверный состав корзины');
     if (!color.inStock) throw new OrderError('OUT_OF_STOCK', `${p.title}, ${color.name} — нет в наличии`);
-    return { productId: i.productId, title: p.title, colorName: color.name, qty, price: p.price };
+    return { productId: i.productId, title: p.title, receiptName: p.receiptName, category: p.category, colorName: color.name, qty, price: p.price };
   });
   const count = lines.reduce((n, l) => n + l.qty, 0);
-  if (count > 20) throw new OrderError('BAD_ITEMS', 'Не больше 20 сумок в одном заказе');
-  const discounted = count >= catalog.discountFromQty;
+  if (count > 20) throw new OrderError('BAD_ITEMS', 'Не больше 20 товаров в одном заказе');
+  // скидка считается отдельно для каждого типа товара (сумки / пуфы), как на сайте
+  const perCategory = {};
+  for (const l of lines) perCategory[l.category] = (perCategory[l.category] || 0) + l.qty;
+  const discounted = Object.values(perCategory).some((n) => n >= catalog.discountFromQty);
   // цена за штуку со скидкой — в копейках, чтобы сумма чека сходилась с суммой платежа
-  for (const l of lines) l.unitKop = Math.round(l.price * (discounted ? 100 - catalog.discountPercent : 100));
+  for (const l of lines) l.unitKop = Math.round(l.price * (perCategory[l.category] >= catalog.discountFromQty ? 100 - catalog.discountPercent : 100));
 
   const place = resolvePlace(body.place);
   if (needsManualQuote(place)) throw new OrderError('MANUAL_QUOTE', 'Для этого направления нужен ручной расчёт доставки');

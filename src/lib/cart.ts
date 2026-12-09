@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { products, ColorId } from '@/data/products';
+import { products, ColorId, ProductCategory } from '@/data/products';
 import { PRICES_RUB } from '@/config/pricing';
 import { SHOP } from '@/config/shop';
 
@@ -106,6 +106,7 @@ export interface CartLine {
   productId: string;
   colorId: ColorId;
   qty: number;
+  category: ProductCategory;
   name: string;
   title: string;
   colorName: string;
@@ -119,13 +120,23 @@ export function computeTotals(items: CartItem[]) {
     const c = p?.colors.find((x) => x.id === i.colorId);
     const price = PRICES_RUB[i.productId];
     if (!p || !c || price == null) return [];
-    return [{ ...i, name: p.name, title: p.volumeL ? `${p.name} · ${p.volumeL} л` : p.name, colorName: c.name, unitPrice: price, photo: c.photos[0] ?? null }];
+    return [{ ...i, category: p.category, name: p.name, title: p.volumeL ? `${p.name} · ${p.volumeL} л` : p.name, colorName: c.name, unitPrice: price, photo: c.photos[0] ?? null }];
   });
   const count = lines.reduce((n, l) => n + l.qty, 0);
   const subtotal = lines.reduce((n, l) => n + l.qty * l.unitPrice, 0);
-  const discounted = count >= SHOP.discountFromQty;
-  const discount = discounted ? Math.round((subtotal * SHOP.discountPercent) / 100) : 0;
-  return { lines, count, subtotal, discount, discounted, total: subtotal - discount };
+  // скидка считается отдельно для каждого типа товара: от 2 сумок — на сумки, от 2 пуфов — на пуфы
+  let discount = 0;
+  const discountedCategories: ProductCategory[] = [];
+  const upsell: ProductCategory[] = [];
+  for (const cat of ['bag', 'pouf'] as const) {
+    const part = lines.filter((l) => l.category === cat);
+    const qty = part.reduce((n, l) => n + l.qty, 0);
+    if (qty >= SHOP.discountFromQty) {
+      discountedCategories.push(cat);
+      discount += Math.round((part.reduce((n, l) => n + l.qty * l.unitPrice, 0) * SHOP.discountPercent) / 100);
+    } else if (qty > 0) upsell.push(cat);
+  }
+  return { lines, count, subtotal, discount, discounted: discountedCategories.length > 0, discountedCategories, upsell, total: subtotal - discount };
 }
 
 export const rub = (v: number) => `${v.toLocaleString('ru-RU')} ₽`;

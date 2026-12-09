@@ -6,7 +6,8 @@
  },
  "weightG": {
   "model-s": 200,
-  "model-m": 250
+  "model-m": 250,
+  "pouf": 1000
  },
  "packagingG": 100,
  "baseKg": 0.5,

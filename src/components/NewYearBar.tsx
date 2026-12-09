@@ -46,21 +46,21 @@ function Garland() {
  * Праздничная лента под шапкой (прокручивается вместе со страницей, меню не перекрывает) + хвойная гирлянда
  * с мягко мерцающими огоньками. Ссылка ведёт к ценам.
  */
-export function NewYearBar() {
+export function NewYearBar({ href = '#catalog', goods = 'сумок' }: { href?: string; goods?: string }) {
   const on = useNewYear();
   if (!on) return null;
   return (
     <div className="pointer-events-none absolute inset-x-0 top-[60px] z-40">
       <a
-        href="#catalog"
+        href={href}
         className="pointer-events-auto flex h-[28px] items-center justify-center gap-2 bg-[#c8102e] px-3 text-[12px] font-medium tracking-[0.01em] text-white shadow-[0_2px_8px_rgba(120,10,25,0.25)] md:text-[13px]"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <rect x="3.500" y="9" width="17" height="11" rx="1.500" />
           <path d="M3.500 13h17M12 9v11M12 9C10 4.500 6 5 7 7.500 7.600 9 10 9 12 9ZM12 9c2-4.500 6-4 5-1.500-.6 1.500-3 1.500-5 1.500Z" />
         </svg>
-        <span className="md:hidden">Новогоднее предложение: −5% от 2 сумок</span>
-        <span className="hidden md:inline">Новогоднее предложение: −5% при покупке от 2 сумок</span>
+        <span className="md:hidden">Новогоднее предложение: −5% от 2 {goods}</span>
+        <span className="hidden md:inline">Новогоднее предложение: −5% при покупке от 2 {goods}</span>
       </a>
       <Garland />
     </div>

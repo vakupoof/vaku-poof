@@ -52,7 +52,7 @@ function buildOrderText(p: {
   );
   const out = ['Заказ с сайта Vaku Poof', '', ...rows, ''];
   if (p.discount > 0) {
-    out.push(`Сумма без скидки: ${rub(p.subtotal)}`, `Скидка ${SHOP.discountPercent}% (от ${SHOP.discountFromQty} шт.): −${rub(p.discount)}`);
+    out.push(`Сумма без скидки: ${rub(p.subtotal)}`, `Скидка ${SHOP.discountPercent}% (от ${SHOP.discountFromQty} шт. одного типа): −${rub(p.discount)}`);
   }
   out.push(
     `Итого за товар: ${rub(p.total)}`,
@@ -133,7 +133,7 @@ const field =
   'w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-[15px] outline-none transition-colors placeholder:text-ink/35 focus:border-ink';
 
 export function CartDrawer() {
-  const { open, lines, count, subtotal, discount, discounted, total } = useCart();
+  const { open, lines, subtotal, discount, discounted, discountedCategories, upsell, total } = useCart();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [cityQuery, setCityQuery] = useState('');
@@ -147,6 +147,8 @@ export function CartDrawer() {
   const [errors, setErrors] = useState<Record<string, boolean>>({});
   const [order, setOrder] = useState<{ text: string; copied: boolean } | null>(null);
   const [recopied, setRecopied] = useState(false);
+  // ссылки на маркетплейсы ведут на карточку сумки: для корзины только с пуфами их не показываем
+  const hasBags = lines.some((l) => l.category === 'bag');
 
   // ориентир доставки: вес из корзины + расстояние от Новосибирска (локальный расчёт, src/lib/shipping.ts)
   const weightG = useMemo(() => parcelWeightG(lines), [lines]);
@@ -310,15 +312,20 @@ export function CartDrawer() {
             <button type="button" onClick={() => setOrder(null)} className="mt-3 text-center text-[13px] text-ink/45 hover:text-ink">
               ← Вернуться в корзину
             </button>
-            <MarketplaceButtons />
+            {hasBags && <MarketplaceButtons />}
           </div>
         ) : lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
             <p className="text-lg font-medium">В корзине пока пусто</p>
-            <p className="max-w-[28ch] text-[14px] text-ink/55">Выберите модель и цвет в блоке «Цены» — и добавьте сумку в корзину.</p>
-            <a href="#catalog" onClick={() => setCartOpen(false)} className="rounded-full bg-ink px-6 py-3 text-[14px] text-paper">
-              К моделям
-            </a>
+            <p className="max-w-[28ch] text-[14px] text-ink/55">Выберите товар и цвет — и добавьте его в корзину.</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <a href={`${asset('')}#catalog`} onClick={() => setCartOpen(false)} className="rounded-full bg-ink px-6 py-3 text-[14px] text-paper">
+                Вакуумные сумки
+              </a>
+              <a href={asset('pouf/#buy')} onClick={() => setCartOpen(false)} className="rounded-full border border-ink/25 px-6 py-3 text-[14px]">
+                Пуфы
+              </a>
+            </div>
           </div>
         ) : (
           <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
@@ -360,13 +367,16 @@ export function CartDrawer() {
               {discounted && (
                 <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-paper">
                   <span className="text-lime">✓</span> Скидка −{SHOP.discountPercent}% применена
+                  {discountedCategories.length === 1 && <span className="font-normal text-paper/60">· {discountedCategories[0] === 'bag' ? 'на сумки' : 'на пуфы'}</span>}
                 </p>
               )}
-              {!discounted && (
-                <p className="mt-4 rounded-xl bg-lime/40 px-4 py-3 text-[13px] leading-snug">
-                  Добавьте ещё {SHOP.discountFromQty - count} сумку для скидки {SHOP.discountPercent}% на весь заказ
+              {upsell.map((cat) => (
+                <p key={cat} className="mt-4 rounded-xl bg-lime/40 px-4 py-3 text-[13px] leading-snug">
+                  {cat === 'bag'
+                    ? `Добавьте ещё 1 сумку — скидка ${SHOP.discountPercent}% на все сумки в заказе`
+                    : `Добавьте ещё 1 пуф — скидка ${SHOP.discountPercent}% на все пуфы в заказе`}
                 </p>
-              )}
+              ))}
 
               <div className="mt-7 space-y-3">
                 <h3 className="font-mono text-[11px] uppercase tracking-[0.15em] text-ink/50">Данные для заказа</h3>
@@ -415,7 +425,7 @@ export function CartDrawer() {
                       <dd>{rub(subtotal)}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt>Скидка {SHOP.discountPercent}% (от {SHOP.discountFromQty} шт.)</dt>
+                      <dt>Скидка {SHOP.discountPercent}% (от {SHOP.discountFromQty} шт. одного типа)</dt>
                       <dd>−{rub(discount)}</dd>
                     </div>
                   </>
@@ -480,7 +490,7 @@ export function CartDrawer() {
                 </span>
               </label>
 
-              <MarketplaceButtons />
+              {hasBags && <MarketplaceButtons />}
             </div>
 
             <div className="shrink-0 border-t border-ink/10 bg-white/70 px-6 pb-2.5 pt-2.5">

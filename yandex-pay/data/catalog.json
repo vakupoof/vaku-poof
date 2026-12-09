@@ -9,6 +9,8 @@
  "products": {
   "model-s": {
    "title": "Model S · 20 л",
+   "category": "bag",
+   "receiptName": "Вакуумная сумка Vaku Poof Model S · 20 л",
    "price": 2200,
    "colors": {
     "black": {
@@ -23,6 +25,8 @@
   },
   "model-m": {
    "title": "Model M · 35 л",
+   "category": "bag",
+   "receiptName": "Вакуумная сумка Vaku Poof Model M · 35 л",
    "price": 2500,
    "colors": {
     "black": {
@@ -35,6 +39,26 @@
     },
     "khaki": {
      "name": "Коричневый",
+     "inStock": true
+    }
+   }
+  },
+  "pouf": {
+   "title": "Пуф-органайзер · 120 л",
+   "category": "pouf",
+   "receiptName": "Пуф-органайзер Vaku Poof, экокожа, 120 л",
+   "price": 1800,
+   "colors": {
+    "chocolate": {
+     "name": "Шоколадный",
+     "inStock": true
+    },
+    "black": {
+     "name": "Чёрный",
+     "inStock": true
+    },
+    "cognac": {
+     "name": "Коньячный",
      "inStock": true
     }
    }

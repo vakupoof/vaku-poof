@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { products, Product } from '@/data/products';
+import { bags as products, Product } from '@/data/products';
 import { formatPrice } from '@/config/pricing';
 import { SHOP } from '@/config/shop';
 import { Picture } from '@/components/ui/Picture';

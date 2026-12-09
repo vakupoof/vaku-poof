@@ -9,7 +9,7 @@ export function Footer() {
             Vaku Poof
           </p>
           <div className="mt-10 flex flex-col justify-between gap-4 text-sm text-paper/50 md:flex-row">
-            <p>Вакуумные сумки со встроенным электронасосом.</p>
+            <p>Вакуумные сумки со встроенным электронасосом и пуфы-органайзеры из экокожи.</p>
             <a
               href="https://instagram.com/vaku_poof"
               target="_blank"

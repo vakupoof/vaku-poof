@@ -35,6 +35,9 @@ function build() {
         p.id,
         {
           title: `${p.name} · ${p.volumeL} л`,
+          category: p.category,
+          // название позиции в чеке (без цвета)
+          receiptName: p.category === 'pouf' ? `Пуф-органайзер Vaku Poof, экокожа, ${p.volumeL} л` : `Вакуумная сумка Vaku Poof ${p.name} · ${p.volumeL} л`,
           price: PRICES_RUB[p.id],
           colors: Object.fromEntries(p.colors.map((c) => [c.id, { name: c.name, inStock: c.inStock }])),
         },

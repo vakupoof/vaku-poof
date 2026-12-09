@@ -100,7 +100,7 @@ function buildPayment(order, client, code, shop, origin) {
   const common = { vatType: 'none', paymentMethod: process.env.PAYMENT_METHOD || 'full_payment', measure: 'шт.' };
   const items = order.lines.map((l) => ({
     ...common,
-    name: `Вакуумная сумка Vaku Poof ${l.title}, ${l.colorName}`.slice(0, 256),
+    name: `${l.receiptName}, ${l.colorName}`.slice(0, 256),
     amount: l.unitKop / 100,
     quantity: l.qty,
     paymentObject: 'goods',

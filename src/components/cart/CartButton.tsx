@@ -11,7 +11,7 @@ export function CartButton() {
       onClick={() => setCartOpen(true)}
       aria-label={filled ? `Корзина: ${count} шт., к оплате ${rub(total)}` : 'Корзина'}
       className={`pointer-events-auto flex items-center gap-2 rounded-full transition-colors ${
-        filled ? 'bg-white py-1.5 pl-3 pr-3.5 text-black ring-1 ring-white' : 'h-9 w-9 justify-center'
+        filled ? 'bg-white py-1.5 pl-2.5 pr-3 text-black ring-1 ring-white sm:pl-3 sm:pr-3.5' : 'h-9 w-9 justify-center'
       }`}
     >
       <svg viewBox="0 0 24 24" className="h-[20px] w-[20px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -20,7 +20,8 @@ export function CartButton() {
       </svg>
       {filled && (
         <span className="whitespace-nowrap font-mono text-[13px] font-semibold leading-none tabular-nums">
-          {count} · {rub(total)}
+          {count}
+          <span className="hidden sm:inline"> · {rub(total)}</span>
         </span>
       )}
     </button>
