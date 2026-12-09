@@ -81,7 +81,8 @@ export function Catalog() {
 
 function ProductCard({ product: p }: { product: Product }) {
   const newYear = useNewYear();
-  const [ci, setCi] = useState(0);
+  // сразу выбран первый цвет, который есть в наличии
+  const [ci, setCi] = useState(() => Math.max(0, p.colors.findIndex((c) => c.inStock)));
   const color = p.colors[ci];
   const photos = color.photos;
   const { items } = useCart();

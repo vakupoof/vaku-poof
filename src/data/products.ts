@@ -55,7 +55,7 @@ export const products: Product[] = [
       {
         id: 'black',
         name: 'Чёрный',
-        swatch: SWATCH.black, inStock: true,
+        swatch: SWATCH.black, inStock: false, // чёрная Model S закончилась (09.12.2026)
         photos: [
           `${S}/black/model-s-black-01`,
           `${S}/black/model-s-black-02`,

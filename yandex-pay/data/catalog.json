@@ -13,7 +13,7 @@
    "colors": {
     "black": {
      "name": "Чёрный",
-     "inStock": true
+     "inStock": false
     },
     "khaki": {
      "name": "Коричневый",
