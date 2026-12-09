@@ -47,7 +47,7 @@ const ok = (name) => {
   const moscow = { name: 'Москва', region: 'Москва', exact: true };
   const mPlace = server.resolvePlace(moscow);
   const items = [
-    { productId: 'model-s', colorId: 'black', qty: 1 },
+    { productId: 'model-s', colorId: 'khaki', qty: 1 },
     { productId: 'model-m', colorId: 'grey', qty: 1 },
   ];
   const ship = server.shippingPrice(mPlace, 200 + 250 + 100, 'yandex');
@@ -62,6 +62,7 @@ const ok = (name) => {
   assert.throws(() => server.priceOrder({ ...good, items: [{ ...items[0], qty: -1 }] }), { code: 'BAD_ITEMS' });
   assert.throws(() => server.priceOrder({ ...good, place: { name: 'Норильск', region: 'Красноярский край', exact: true } }), { code: 'MANUAL_QUOTE' });
   assert.throws(() => server.priceOrder({ ...good, place: { name: 'норильск', region: 'Красноярский край', exact: false } }), { code: 'MANUAL_QUOTE' });
+  assert.throws(() => server.priceOrder({ ...good, items: [{ productId: 'model-s', colorId: 'black', qty: 1 }] }), { code: 'OUT_OF_STOCK' });
   ok('подмена цены доставки, чужой цвет, дальние направления отклоняются');
 
   // 4) обработчик целиком с поддельным банком
