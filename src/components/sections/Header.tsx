@@ -16,7 +16,6 @@ const NAV: Record<SiteSection, { href: string; label: string }[]> = {
   ],
   pouf: [
     { href: '#buy', label: 'Цены и модели' },
-    { href: '#benefits', label: 'Преимущества' },
     { href: '#faq', label: 'Вопросы' },
     { href: '#delivery', label: 'Доставка' },
     { href: '#contacts', label: 'Контакты' },
@@ -34,7 +33,6 @@ const MOBILE_NAV: Record<SiteSection, { href: string; label: string }[]> = {
   ],
   pouf: [
     { href: '#buy', label: 'Цены и модели' },
-    { href: '#benefits', label: 'Преимущества' },
     { href: '#faq', label: 'Вопросы' },
     { href: '#delivery', label: 'Доставка' },
     { href: '#contacts', label: 'Контакты' },
