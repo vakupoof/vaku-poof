@@ -7,7 +7,7 @@ const P = 'images/pouf/common/pouf-common-02';
 /** Первый экран /pouf: пуф 2 в 1 для интерьера и хранения. Без лишнего — подробности ниже. */
 export function PoufHero() {
   return (
-    <section id="hero" className="hero-bg relative overflow-hidden pb-16 pt-28 md:pb-24 md:pt-32">
+    <section id="hero" className="hero-bg relative overflow-hidden pb-16 pt-44 md:pb-24 md:pt-32">
       <div className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 md:px-10 lg:grid-cols-[minmax(0,5.4fr)_minmax(0,5fr)] lg:gap-16">
         <div className="relative z-10">
           <p className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-1.5 font-mono text-[12px] uppercase tracking-[0.12em] text-paper">

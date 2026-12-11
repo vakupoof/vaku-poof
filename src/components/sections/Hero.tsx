@@ -55,7 +55,7 @@ export function Hero() {
   }, []);
 
   return (
-    <section id="hero" ref={root} className="hero-bg relative overflow-hidden pb-20 pt-28 md:pb-24 md:pt-32">
+    <section id="hero" ref={root} className="hero-bg relative overflow-hidden pb-20 pt-44 md:pb-24 md:pt-32">
       <div className="mx-auto grid max-w-[1400px] items-center gap-12 px-5 md:px-10 lg:min-h-[calc(100svh-9rem)] lg:grid-cols-[minmax(0,5.4fr)_minmax(0,6fr)] lg:gap-16">
         <div className="relative z-10">
           <h1 className="text-[clamp(2.6rem,4.9vw,5.2rem)] font-semibold leading-[0.97] tracking-[-0.045em]">

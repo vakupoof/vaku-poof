@@ -154,6 +154,20 @@ body {
   }
 }
 
+/* Мобильная строка навигации: горизонтальный скролл без полосы */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+/* Телефон: якорные секции не уходят под шапку с двумя строками (Lenis учитывает scroll-margin) */
+@media (max-width: 767px) {
+  main [id] {
+    scroll-margin-top: 104px;
+  }
+}
+
 /* Подборщик багажа: плавное появление карточки-рекомендации */
 @keyframes pick-in {
   from {

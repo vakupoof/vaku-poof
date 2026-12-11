@@ -50,7 +50,7 @@ export function NewYearBar({ href = '#catalog', goods = 'сумок' }: { href?:
   const on = useNewYear();
   if (!on) return null;
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-[60px] z-40">
+    <div className="pointer-events-none absolute inset-x-0 top-[104px] z-40 md:top-[60px]">
       <a
         href={href}
         className="pointer-events-auto flex h-[28px] items-center justify-center gap-2 bg-[#c8102e] px-3 text-[12px] font-medium tracking-[0.01em] text-white shadow-[0_2px_8px_rgba(120,10,25,0.25)] md:text-[13px]"

@@ -15,7 +15,25 @@ const NAV: Record<SiteSection, { href: string; label: string }[]> = {
     { href: '#contacts', label: 'Контакты' },
   ],
   pouf: [
-    { href: '#buy', label: 'Цвета и цена' },
+    { href: '#buy', label: 'Цены и модели' },
+    { href: '#benefits', label: 'Преимущества' },
+    { href: '#faq', label: 'Вопросы' },
+    { href: '#delivery', label: 'Доставка' },
+    { href: '#contacts', label: 'Контакты' },
+  ],
+};
+
+/** Телефон (< md): вторая тонкая строка навигации под шапкой. */
+const MOBILE_NAV: Record<SiteSection, { href: string; label: string }[]> = {
+  bags: [
+    { href: '#specs', label: 'Модели' },
+    { href: '#catalog', label: 'Цены' },
+    { href: '#details', label: 'Детали' },
+    { href: '#delivery', label: 'Доставка' },
+    { href: '#contacts', label: 'Контакты' },
+  ],
+  pouf: [
+    { href: '#buy', label: 'Цены и модели' },
     { href: '#benefits', label: 'Преимущества' },
     { href: '#faq', label: 'Вопросы' },
     { href: '#delivery', label: 'Доставка' },
@@ -97,6 +115,17 @@ export function Header({ active = 'bags' }: { active?: SiteSection }) {
           </a>
           <SectionSwitch active={active} />
         </div>
+        <nav aria-label="Разделы страницы" className="no-scrollbar pointer-events-auto -mt-3 flex gap-1.5 overflow-x-auto scroll-smooth px-5 pb-2 md:hidden">
+          {MOBILE_NAV[active].map((n) => (
+            <a
+              key={n.href}
+              href={n.href}
+              className="flex h-7 shrink-0 items-center whitespace-nowrap rounded-full bg-white/90 px-2.5 text-[12px] font-medium leading-none text-black/75 shadow-sm ring-1 ring-black/15 backdrop-blur-md transition-colors active:bg-black active:text-white"
+            >
+              {n.label}
+            </a>
+          ))}
+        </nav>
       </div>
     </>
   );
